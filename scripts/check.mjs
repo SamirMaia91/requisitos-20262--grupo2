@@ -288,7 +288,6 @@ check(
   C.filterQuestions(seed.questions, {
     year: first.year,
     course: first.course,
-    component: first.component,
     theme: first.theme,
     search: first.title.toUpperCase(),
   }).length === 1,
@@ -342,9 +341,9 @@ check(
   ),
   "Situação desconhecida de material aceita",
 );
-check(!C.filterQuestions(seed.questions, {
+check(C.filterQuestions(seed.questions, {
   component: "Formação geral", search: first.title,
-}).length, "Busca por título ignorou o filtro de componente");
+}).some(q => q.id === first.id), "Parâmetro antigo de componente ocultou a questão pesquisada");
 const attachment = { id: "file", name: "Guia.pdf", type: "application/pdf", size: 100 };
 const material = { ...seed.materials[0], url: undefined, attachment };
 check(!C.validateMaterial(material).length, "Anexo compatível rejeitado");

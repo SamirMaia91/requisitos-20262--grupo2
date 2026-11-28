@@ -27,7 +27,7 @@ UC-07 e UC-09 são avaliados pelas telas de discussão e moderação no protóti
 
 ## Comportamento visual
 
-A navegação lateral torna-se superior em celular; listas e formulários se reorganizam em coluna única. Campos têm rótulos visíveis, foco de teclado e feedback de validação. Diálogos confirmam encerramento, curadoria, arquivamento e exclusões. O desempenho tem uma tabela equivalente ao gráfico.
+A navegação lateral torna-se superior em celular; listas e formulários se reorganizam em coluna única. Campos têm rótulos visíveis, foco de teclado e feedback de validação. Diálogos confirmam encerramento, arquivamento e exclusões. O desempenho tem uma tabela equivalente ao gráfico.
 
 As telas de correção e desempenho foram obtidas após uma resposta e um encerramento com omissão durante o ensaio técnico. Documentam o funcionamento da interface durante o ensaio técnico.
 

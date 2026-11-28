@@ -4,7 +4,7 @@
   "needs": [
     [
       "NEC-01",
-      "Encontrar questões por edição, curso, componente e tema",
+      "Encontrar questões por edição, curso e tema",
       "FON-01, FON-05",
       "RF-02"
     ],
@@ -65,12 +65,12 @@
     [
       "RF-02",
       "Consultar banco de questões",
-      "Listar questões publicadas, buscar por título, enunciado, tema, curso ou número e combinar os filtros de ano, curso, componente e tema.",
+      "Listar as questões publicadas ao aplicar os filtros de ano, curso e tema.",
       "NEC-01",
       "UC-02",
       "RN-02, RN-03",
       "Alta",
-      "A busca por título funciona em conjunto com os filtros. Sem correspondências, mostrar estado vazio e permitir limpar os filtros."
+      "A lista aparece apenas ao aplicar os filtros. Sem correspondências, mostrar estado vazio e permitir limpar os filtros."
     ],
     [
       "RF-03",
@@ -330,8 +330,8 @@
       "Banco acessível. A consulta pode retornar uma lista vazia.",
       [
         "Estudante abre o Banco de questões.",
-        "Sistema apresenta busca e filtros por ano, curso, componente e tema.",
-        "Estudante pesquisa pelo título, enunciado, tema, curso ou número e pode combinar os filtros.",
+        "Sistema apresenta os filtros de ano, curso e tema.",
+        "Estudante pode combinar os filtros. Ao selecionar Aplicar filtros, inicia a consulta.",
         "Sistema lista as questões publicadas correspondentes e mostra as referências na questão selecionada."
       ],
       [
@@ -483,7 +483,7 @@
       "UC-10",
       "Cadastrar material de estudo",
       "Administrador",
-      "Sessão administrativa válida. No protótipo, ativar Avaliar curadoria.",
+      "Sessão administrativa válida. No protótipo, entrar com o perfil Gestor Acadêmico.",
       [
         "Administrador abre Curadoria de conteúdo, seleciona Materiais e escolhe Novo material.",
         "Administrador preenche título, tema e descrição, seleciona o arquivo e a situação e solicita o salvamento.",
@@ -505,8 +505,8 @@
       "Biblioteca acessível. A consulta pode retornar uma lista vazia.",
       [
         "Estudante abre Materiais de estudo.",
-        "Sistema lista os materiais publicados com título, tema, descrição e origem.",
-        "Estudante filtra por tema e seleciona um material.",
+        "Sistema apresenta um campo de tema com sugestões extraídas dos materiais publicados.",
+        "Estudante digita ou escolhe um tema, aplica o filtro e seleciona um material entre os resultados.",
         "Estudante baixa o anexo ou abre o endereço externo identificado na ficha."
       ],
       [

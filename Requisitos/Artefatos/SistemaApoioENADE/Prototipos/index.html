@@ -13,9 +13,10 @@
     <link rel="stylesheet" href="styles.css" />
     <script defer src="core.js"></script>
     <script defer src="content.js"></script>
+    <script defer src="doubts-xlsx.js"></script>
     <script defer src="app.js"></script>
   </head>
-  <body>
+  <body class="auth-mode">
     <a class="skip" href="#main">Pular para o conteúdo</a>
     <aside class="sidebar" id="sidebar" aria-label="Menu principal">
       <a class="brand" href="#inicio"
@@ -24,9 +25,6 @@
       >
       <span class="sidebar-label">APRENDA NO SEU RITMO</span>
       <nav id="nav"></nav>
-      <div class="sidebar-divider"></div>
-      <span class="sidebar-label">ORGANIZAÇÃO</span>
-      <nav id="admin-nav"></nav>
       <div class="sidebar-guide">
         <span class="guide-symbol" aria-hidden="true">✳</span
         ><strong>Prática que faz sentido.</strong>
@@ -36,8 +34,8 @@
         >
       </div>
       <div class="sidebar-footer">
-        <span class="status-dot"></span> Projeto acadêmico
-        <small>UNIFOR · Grupo 2</small>
+        <span class="status-dot"></span> Projeto Acadêmico
+        <small>Mário Gonçalves<br />Ana Gabriella<br />Samir Figueiredo<br />Maria Fabielen</small>
       </div>
     </aside>
     <div class="shell" id="shell">
@@ -58,10 +56,6 @@
           Preparando seu espaço de estudo…
         </div>
       </main>
-      <footer class="page-footer">
-        <span><strong>ENADE</strong> · Aprender é construir caminhos.</span
-        ><a href="#conta">Protótipo acadêmico · Privacidade e dados</a>
-      </footer>
     </div>
     <div id="toast" role="status" aria-live="polite"></div>
     <dialog id="dialog" aria-labelledby="dialog-title">

@@ -54,6 +54,7 @@
     questions: structuredClone(seed.questions),
     materials: structuredClone(seed.materials),
     accounts: [],
+    exams: [],
     attempts: [],
     messages: [],
     reports: [],
@@ -62,14 +63,12 @@
     storageError = false,
     index = 0,
     userId = "guest",
-    curator = false,
     savingMaterial = false,
     lastRoute = "",
     storedRaw;
   function loadState() {
     const raw = localStorage.getItem(key);
     if (raw === storedRaw) return;
-    const previousRaw = storedRaw;
     if (raw) {
       const loaded = JSON.parse(raw);
       if (
@@ -86,21 +85,23 @@
         loaded.materials.some((m) => C.validateMaterial(m).length)
       )
         throw Error("Estrutura incompatível.");
+      loaded.exams ??= [];
       state = loaded;
       if ((loaded.seedVersion ?? 3) < seed.version) {
         const knownIds = new Set(loaded.questions.map((q) => q.id));
         loaded.questions.push(
           ...structuredClone(seed.questions.filter((q) => !knownIds.has(q.id))),
         );
+        for (const original of seed.materials) {
+          const item = loaded.materials.find(m => m.id === original.id);
+          if (item?.id === "inep-2017" || item?.id === "inep-2021") item.status = original.status;
+        }
+        loaded.materials = loaded.materials.filter(m => m.id !== "inep-2017" && m.id !== "inep-2021");
         loaded.seedVersion = seed.version;
         save();
       }
     } else {
       state = fresh();
-      if (previousRaw) {
-        curator = false;
-        saveSession();
-      }
       const old = JSON.parse(localStorage.getItem("enade.grupo2.v2") || "null");
       if (
         old &&
@@ -117,7 +118,7 @@
         state.messages = (old.messages || []).map((m) => ({
           ...m,
           owner: "guest",
-          author: "Visitante local",
+          author: "Visitante",
         }));
         state.reports = old.reports || [];
       }
@@ -125,7 +126,6 @@
     storedRaw = localStorage.getItem(key);
     if (userId !== "guest" && !state.accounts.some((a) => a.id === userId)) {
       userId = "guest";
-      curator = false;
       saveSession();
     }
   }
@@ -135,7 +135,6 @@
       userId = state.accounts.some((a) => a.id === session.userId)
         ? session.userId
         : "guest";
-      curator = session.curator === true;
     }
   }
   let queued = Promise.resolve();
@@ -158,8 +157,9 @@
     return queued;
   }
   const account = () => state.accounts.find((a) => a.id === userId);
+  const isManager = () => account()?.role === "gestor";
   const ownAttempts = () =>
-    state.attempts.filter((a) => (a.owner || "guest") === userId);
+    state.attempts.filter((a) => userId !== "guest" && a.owner === userId);
   const active = () => ownAttempts().find((a) => a.ended === null);
   const completed = () => ownAttempts().filter((a) => a.ended !== null);
   const published = () =>
@@ -179,7 +179,7 @@
     `<a class="${kind}" href="#${route}">${text}${ico ? icon(ico) : ""}</a>`;
   const external = (url, text, kind = "text-link") =>
     `<a class="${kind}" href="${e(url)}" target="_blank" rel="noopener noreferrer">${text}${icon("external")}</a>`;
-  const materialOrigin = (m) => m.attachment ? "Anexo local" : e(new URL(m.url).hostname);
+  const materialOrigin = (m) => m.attachment ? "Anexo" : e(new URL(m.url).hostname);
   const materialAction = (m, text = "Acessar material", kind = "secondary") =>
     m.attachment
       ? `<button type="button" class="${kind}" data-download-material="${e(m.id)}">Baixar anexo ${icon("file")}</button>`
@@ -193,16 +193,52 @@
     } catch {
       storageError = true;
       toast(
-        "Não foi possível salvar no navegador. Mantenha esta página aberta para não perder as alterações.",
+        "Não foi possível salvar. Tente novamente para preservar as alterações.",
       );
       return false;
     }
   }
   function saveSession() {
     try {
-      sessionStorage.setItem(sessionKey, JSON.stringify({ userId, curator }));
+      sessionStorage.setItem(sessionKey, JSON.stringify({ userId }));
     } catch {
       toast("A sessão ficará ativa apenas nesta página.");
+    }
+  }
+  function noveltyItems(route) {
+    if (route === "banco" || route === "admin/questoes") return route === "banco" ? published() : state.questions;
+    if (route === "materiais" || route === "admin/materiais") return route === "materiais" ? state.materials.filter(m => m.status === "published") : state.materials;
+    if (route === "simulado") return state.exams.filter(canTakeExam);
+    if (route === "provas") return state.exams;
+  }
+  function noveltyCount(route, read = false) {
+    const items = noveltyItems(route);
+    if (!items || !account()) return 0;
+    const key = "enade.read." + userId + "." + route;
+    const versions = Object.fromEntries(items.map(item => [item.id, [item.version, item.updatedAt, item.status].join("/")]));
+    try {
+      if (read) { localStorage.setItem(key, JSON.stringify(versions)); return 0; }
+      const seen = JSON.parse(localStorage.getItem(key) || "{}");
+      return items.filter(item => seen[item.id] !== versions[item.id]).length;
+    } catch { return 0; }
+  }
+  function badge(routeName) {
+        if (routeName === "duvidas")
+          return isManager()
+            ? managerDoubts().filter(m => !m.replies?.length && !m.seenBy?.includes(userId)).length
+            : state.messages.filter(m => !m.hidden && m.owner === userId && (m.replies || []).length && !(m.seenBy || []).includes(userId)).length;
+        return noveltyCount(routeName);
+  }
+  function refreshBadges() {
+    for (const link of document.querySelectorAll("#nav a")) {
+      const count = badge(link.hash.slice(1));
+      const previous = link.querySelector(".nav-badge");
+      if (!count) { previous?.remove(); continue; }
+      const element = previous || document.createElement("strong");
+      element.className = "nav-badge";
+      element.textContent = String(count);
+      element.setAttribute("aria-label", count + " novidade(s)");
+      if (!previous) link.append(element);
     }
   }
   function toast(text) {
@@ -224,8 +260,8 @@
   function metric(label, value, detail, ico, accent = false) {
     return `<div class="metric"><div class="metric-label">${label}<span class="metric-icon ${accent ? "accent" : ""}">${icon(ico)}</span></div><strong>${value}</strong><small>${detail}</small></div>`;
   }
-  function meta(q) {
-    return `<div class="question-meta"><span class="chip">ENADE ${q.year}</span><span class="chip neutral">${e(shortCourse(q.course))}</span><span class="chip accent">${e(q.theme)}</span></div>`;
+  function meta(q, examTitle) {
+    return `<div class="question-meta"><span class="chip">${e(examTitle || (q.origin === "autoral" ? "Simulado autoral" : "ENADE " + q.year))}</span><span class="chip neutral">${e(shortCourse(q.course))}</span><span class="chip accent">${e(q.theme)}</span></div>`;
   }
   function adaptation(q) {
     return q.adapted
@@ -233,7 +269,7 @@
       : "";
   }
   function questionInfo(q) {
-    return `<aside class="info-stack"><section class="info-card"><p class="overline">SOBRE A QUESTÃO</p><dl class="info-list"><div><dt>Edição</dt><dd>ENADE ${q.year}</dd></div><div><dt>Área</dt><dd>${e(q.course)}</dd></div><div><dt>Componente</dt><dd>${e(q.component)}</dd></div><div><dt>Questão original</dt><dd>${e(q.number)}</dd></div><div><dt>Versão local</dt><dd>${q.version || 1}</dd></div></dl>${external(q.source, "Abrir prova oficial")}${external(q.answerSource, "Abrir gabarito oficial")}</section><section class="info-card"><h3>Pratique. Revise. Compreenda.</h3><p class="info-note">A correção aparece depois da resposta ou do encerramento do simulado. Aproveite o comentário para revisar o raciocínio.</p><small>Comentários: análise técnica do projeto. Gabaritos identificados nas fontes oficiais.</small></section></aside>`;
+    return `<aside class="info-stack"><section class="info-card"><p class="overline">SOBRE A QUESTÃO</p><dl class="info-list"><div><dt>Edição</dt><dd>ENADE ${q.year}</dd></div><div><dt>Área</dt><dd>${e(q.course)}</dd></div><div><dt>Componente</dt><dd>${e(q.component)}</dd></div><div><dt>Questão original</dt><dd>${e(q.number)}</dd></div><div><dt>Versão</dt><dd>${q.version || 1}</dd></div></dl>${external(q.source, "Abrir prova oficial")}${external(q.answerSource, "Abrir gabarito oficial")}</section><section class="info-card"><h3>Pratique. Revise. Compreenda.</h3><p class="info-note">A correção aparece depois da resposta ou do encerramento do simulado. Aproveite o comentário para revisar o raciocínio.</p><small>Comentários: análise técnica do projeto. Gabaritos identificados nas fontes oficiais.</small></section></aside>`;
   }
   function dialog(title, text, confirmLabel, callback, danger = false) {
     const d = document.querySelector("#dialog");
@@ -278,12 +314,12 @@
       head(
         "SEU ESPAÇO DE APRENDIZADO",
         name
-          ? `Que bom ter você aqui, ${e(name)}.`
+          ? `Bem-vindo de volta, ${e(name)}!`
           : "Um bom caminho começa aqui.",
         "Pratique com propósito, compreenda as respostas e construa sua preparação para o ENADE.",
       ) +
       `<section class="hero"><div class="hero-copy"><p class="eyebrow">CONHECIMENTO QUE SE CONSTRÓI</p><h2>Seu próximo acerto<br>começa <em>aqui.</em></h2><p>Questões com origem identificada, prática no seu ritmo e um novo olhar sobre o que você aprende.</p><div class="actions">${link("banco", "Começar a praticar", "primary accent", "arrow")}${link("simulado", "Preparar um simulado", "text-link", "clock")}</div></div><div class="hero-visual" aria-hidden="true"><div class="study-sheet"><div class="sheet-head">SEU ESPAÇO DE ESTUDO<span>ENADE</span></div><div class="sheet-line"></div><div class="sheet-line"></div><div class="sheet-line short"></div><div class="sheet-option"><span></span><i></i></div><div class="sheet-option checked"><span>✓</span><i></i></div><div class="sheet-option"><span></span><i></i></div><div class="sheet-option"><span></span><i></i></div><span class="sheet-seal">↗</span></div></div></section>
-      <section class="metrics" aria-label="Resumo do espaço de estudo">${metric("Questões para praticar", published().length, "Questões de origem identificada", "book")}${metric("Temas disponíveis", new Set(published().map((q) => q.theme)).size, "Escolha seu ponto de partida", "grid")}${metric("Tentativas concluídas", data.attempts, "Seu histórico neste navegador", "check")}${metric("Seu aproveitamento", pct(data.percent), data.total ? `${data.correct} acertos em ${data.total} questões` : "Disponível após a primeira tentativa", "chart", true)}</section>
+      <section class="metrics" aria-label="Resumo do espaço de estudo">${metric("Questões para praticar", published().length, "Questões de origem identificada", "book")}${metric("Temas disponíveis", new Set(published().map((q) => q.theme)).size, "Escolha seu ponto de partida", "grid")}${metric("Tentativas concluídas", data.attempts, "Seu histórico na plataforma", "check")}${metric("Seu aproveitamento", pct(data.percent), data.total ? `${data.correct} acertos em ${data.total} questões` : "Disponível após a primeira tentativa", "chart", true)}</section>
       <div class="dashboard-grid"><div><section class="card"><div class="section-head"><div><h2>Seu percurso de estudo</h2><p>Pequenos passos, novas descobertas.</p></div>${link("desempenho", "Ver histórico", "text-link", "arrow")}</div>${active() ? `<div class="notice">Há uma tentativa em andamento. Seu prazo original continua valendo.</div>${link("tentativa", "Retomar tentativa", "primary", "arrow")}` : data.attempts ? history(3) : empty("Seu percurso começa na primeira questão", "Quando você concluir uma prática ou um simulado, seus resultados e temas de revisão aparecerão aqui.", link("banco", "Explorar o banco de questões", "secondary", "arrow"), "chart")}</section><div class="quick-paths"><a href="#banco" class="path-card">${icon("book")}<span class="path-arrow">↗</span><strong>Uma questão de cada vez</strong><small>Escolha um tema e descubra o raciocínio por trás da resposta.</small></a><a href="#simulado" class="path-card">${icon("clock")}<span class="path-arrow">↗</span><strong>Seu ritmo, seu desafio</strong><small>Defina o tempo e experimente um simulado com foco.</small></a></div></div><div><section class="card"><div class="section-head"><div><h2>Fontes que você pode conferir</h2><p>Origem clara para estudar com contexto.</p></div></div>${state.materials
         .filter((m) => m.status === "published")
         .slice(0, 2)
@@ -297,39 +333,35 @@
     );
   }
   function filterFields(filters = {}) {
+    const questions = published();
     return [
-      ["year", "Ano"],
-      ["course", "Curso"],
-      ["component", "Componente"],
-      ["theme", "Tema"],
-    ]
-      .map(
-        ([key, label]) =>
-          `<label>${label}<select name="${key}"><option value="">${key === "course" ? "Todos os cursos" : key === "year" ? "Todos os anos" : key === "component" ? "Todos os componentes" : "Todos os temas"}</option>${[
-            ...new Set(published().map((q) => String(q[key]))),
-          ]
-            .sort()
-            .map(
-              (v) =>
-                `<option value="${e(v)}" ${String(filters[key]) === v ? "selected" : ""}>${e(v)}</option>`,
-            )
-            .join("")}</select></label>`,
-      )
-      .join("");
+      ["year", "Ano", "Todos os anos"],
+      ["course", "Curso", "Todos os cursos"],
+      ["theme", "Tema", "Selecione um tema"],
+    ].map(([key, label, placeholder]) => {
+      const values = [...new Set(questions.map(q => String(q[key])))].sort();
+      const selected = filters[key] || "";
+      const options = values.map(value =>
+        `<option value="${e(value)}" ${value === selected ? "selected" : ""}>${e(value)}</option>`
+      ).join("");
+      return `<label>${label}<select name="${key}" aria-label="${label}"><option value="" ${key === "theme" ? "disabled hidden" : ""} ${values.includes(selected) ? "" : "selected"}>${placeholder}</option>${options}</select></label>`;
+    }).join("");
   }
   function bank() {
-    const filters = Object.fromEntries(
-      new URLSearchParams(location.hash.split("?")[1] || ""),
-    );
-    const list = C.filterQuestions(state.questions, filters);
-    return (
+    const params = new URLSearchParams(location.hash.split("?")[1]);
+    const filters = Object.fromEntries(["year", "course", "theme"]
+      .filter(key => params.has(key))
+      .map(key => [key, params.get(key)]));
+    const form =
       head(
         "PRÁTICA COM PROPÓSITO",
         "Banco de questões",
         "Encontre seu próximo desafio. Todas as questões da seleção inicial remetem a provas e gabaritos oficiais.",
       ) +
-      `<form id="filters" class="filter-panel"><div class="search-bar">${icon("search")}<input type="search" name="search" aria-label="Buscar questões por título ou palavra-chave" placeholder="Busque por título, tema ou número da questão" value="${e(filters.search || "")}"></div><div class="filter-grid">${filterFields(filters)}</div><div class="filter-footer"><span>Combine os filtros para direcionar sua prática.</span><div class="actions">${link("banco", "Limpar filtros", "text-link")}<button class="primary">Aplicar filtros ${icon("search")}</button></div></div></form><div class="results-head"><strong>${list.length} questão(ões) encontrada(s)</strong><span class="muted">Origem identificada · Gabarito conferido</span></div>` +
-      (list.length
+      `<form id="filters" class="filter-panel"><div class="filter-grid">${filterFields(filters)}</div><div class="filter-footer"><span>Combine os filtros para direcionar sua prática.</span><div class="actions"><button type="button" id="clear-bank" class="text-link">Limpar filtros</button><button class="primary">Aplicar filtros ${icon("search")}</button></div></div></form>`;
+    if (Object.keys(filters).length === 0) return form;
+    const list = C.filterQuestions(state.questions, filters);
+    const results = list.length
         ? list
             .map(
               (q) =>
@@ -338,10 +370,10 @@
             .join("")
         : empty(
             "Nenhuma questão com esses filtros",
-            "Tente combinar outros critérios ou limpar os filtros para voltar ao banco completo.",
+            "Escolha outros filtros e clique em Aplicar filtros.",
             link("banco", "Limpar filtros", "secondary"),
-          ))
-    );
+          );
+    return form + `<div id="bank-results">${results}</div>`;
   }
   function options(q, selected) {
     return `<fieldset class="fieldset"><legend>Selecione uma alternativa</legend>${q.options.map((text, i) => `<label class="option"><input type="radio" name="alternative" value="${C.letters[i]}" ${selected === C.letters[i] ? "checked" : ""}><span class="option-letter">${C.letters[i]}</span><span>${e(text)}</span></label>`).join("")}</fieldset>`;
@@ -357,6 +389,37 @@
       ) +
       `<div class="two-column"><section class="card question-detail">${meta(q)}<h2>Questão ${e(q.number)}</h2><p class="question-text">${e(q.statement)}</p>${adaptation(q)}<form id="practice" data-id="${q.id}">${options(q)}<p id="form-error" class="form-error notice error" role="alert"></p><div class="form-actions">${link("banco", "Voltar ao banco", "text-link")}<button class="primary">Confirmar resposta ${icon("arrow")}</button></div></form></section>${questionInfo(q)}</div>`
     );
+  }
+  function canTakeExam(exam) {
+    return exam.questions.length ? exam.questions.every(q => q.status === "published" && !C.validateQuestion(q).length)
+      : Boolean(exam.examPdf && exam.answerPdf);
+  }
+  function publishedExams(manager = false) {
+    const visible = manager ? state.exams : state.exams.filter(canTakeExam);
+    if (!visible.length) return "";
+    const newestFirst = visible.slice().reverse().sort((a, b) => (b.publishedAt || 0) - (a.publishedAt || 0));
+    return `<section class="card spaced published-exams"><h2>Simulados publicados</h2>${newestFirst.map(exam =>
+      `<article class="published-exam"><div class="exam-summary"><h3>${e(exam.title)}</h3><p>${exam.questions.length ? (exam.questions.length === 1 ? "1 questão" : exam.questions.length + " questões") : "Prova em PDF"} · ${exam.minutes} min</p><small>${exam.publishedAt ? "Publicado em " + date(exam.publishedAt) : "Data de publicação não registrada"}</small><div class="exam-files">${!manager && !exam.questions.length && !exam.finishedBy?.includes(userId) ? `<button class="secondary" data-finish-pdf="${e(exam.id)}">Concluir leitura da prova</button>` : ""}${["examPdf", "answerPdf"].map(key => exam[key] && (key === "examPdf" || manager || exam.finishedBy?.includes(userId) || completed().some(a => a.examId === exam.id)) ? `<button type="button" class="secondary" data-exam-file="${e(exam.id)}" data-part="${key}">${key === "examPdf" ? "Baixar prova" : "Consultar gabarito"}</button>` : "").join("")}</div></div>
+      ${manager ? `<span class="exam-controls"><button type="button" class="secondary" data-edit-exam="${e(exam.id)}">Editar</button><button type="button" class="danger" data-delete-exam="${e(exam.id)}">Excluir</button></span>` : !exam.questions.length ? "" : `<button class="secondary" data-exam="${e(exam.id)}">Iniciar simulado</button>`}</article>`
+    ).join("")}</section>`;
+  }
+  function manualFields(number) {
+    return `<fieldset class="fieldset"><legend>Questão ${number}</legend><label>Tema<input name="theme" required></label><label>Enunciado<textarea required name="statement"></textarea></label>${C.letters.map(l => `<label>Alternativa ${l}<input name="option" required></label>`).join("")}<label>Gabarito<select name="correct" required><option value="">Selecione</option>${C.letters.map(l => `<option>${l}</option>`).join("")}</select></label><label>Observações sobre o gabarito<textarea name="comment" required maxlength="10000"></textarea></label></fieldset>`;
+  }
+  function examEditor() {
+    if (location.hash === "#provas/novo") return head("GESTÃO DE SIMULADOS", "Novo simulado", "Defina a duração e a quantidade de questões para começar.") +
+      `<form id="manual-setup" class="card form-grid">
+        <label>Quantidade de questões<input required type="number" name="quantity" min="1" max="200"></label>
+        <label>Duração em minutos<input required type="number" name="minutes" min="1" max="240"></label>
+        <div class="form-actions full">${link("provas","Cancelar","secondary")}<button class="primary">Continuar</button></div></form>`;
+    const questions = published();
+    return head("GESTOR ACADÊMICO", "Gestão de simulados", "Selecione as questões do banco e defina o tempo de realização.") +
+      `<form id="publish-exam" class="card form-grid"><label>Título do simulado<input name="title" required maxlength="150"></label>
+      <label>Duração em minutos<input name="minutes" type="number" min="1" max="240" required value="30"></label><label>Anexar PDF do simulado<input name="examPdf" type="file" accept="application/pdf"></label><label>Anexar PDF do gabarito<input name="answerPdf" type="file" accept="application/pdf"></label>
+      <fieldset class="fieldset full"><legend>Questões do banco</legend>${questions.map(q =>
+        `<label class="check-label"><input type="checkbox" name="question" value="${e(q.id)}"><span>${e(q.title || q.theme)} · ${q.year} · Questão ${e(q.number)}</span></label>`
+      ).join("")}</fieldset><p id="form-error" class="form-error full" role="alert"></p><div class="form-actions full"><button type="button" class="secondary" data-new-exam id="new-exam-button">Criar novo simulado ${icon("plus")}</button><button class="primary">Publicar simulado</button></div></form>`
+      + publishedExams(true);
   }
   function setup() {
     if (active())
@@ -374,20 +437,7 @@
         "Prepare seu próximo desafio.",
         "Escolha o conteúdo e defina um ritmo. O prazo não reinicia ao sair ou atualizar a página.",
       ) +
-      `<div class="two-column"><section class="card"><form id="setup"><div class="form-section"><div class="form-section-title"><span class="step-badge">1</span> O que você quer praticar?</div><div class="filter-grid">${filterFields()}</div></div><div class="form-section"><div class="form-section-title"><span class="step-badge">2</span> Como será seu desafio?</div><div class="form-grid"><label>Quantidade de questões<input name="quantity" type="number" min="1" max="${published().length}" step="1" value="${Math.min(5, published().length)}" required><span class="form-help" id="quantity-help">Até ${published().length} questões disponíveis.</span></label><label>Duração em minutos<input name="minutes" type="number" min="1" max="240" step="1" value="30" required><span class="duration-options"><button type="button" data-minutes="15">15 min</button><button type="button" data-minutes="30">30 min</button><button type="button" data-minutes="60">60 min</button></span></label></div></div><div class="notice">${icon("clock")} Depois de iniciar, o tempo continua contando. Questões sem resposta são consideradas omissões, e a correção é liberada ao encerrar.</div><p class="form-error notice error" id="form-error" role="alert"></p><div class="form-actions"><span class="form-help">O desafio usa somente as questões dos filtros escolhidos.</span><button class="primary" id="start-exam">Iniciar simulado ${icon("arrow")}</button></div></form></section><aside class="info-stack"><section class="info-card"><p class="overline">SEU RECORTE DE ESTUDO</p><div class="match-count" id="match-count">${published().length}<small>questões disponíveis</small></div><div class="topic-list" id="match-topics">${topicCounts(published())}</div></section><section class="info-card"><h3>Uma experiência de estudo.</h3><p class="info-note">O percentual de acertos ajuda na sua revisão e não equivale à nota oficial do ENADE.</p></section></aside></div>`
-    );
-  }
-  function topicCounts(qs) {
-    const topics = Object.create(null);
-    for (const q of qs) topics[q.theme] = (topics[q.theme] || 0) + 1;
-    return (
-      Object.entries(topics)
-        .map(
-          ([t, n]) =>
-            `<div class="topic-item"><span>${e(t)}</span><strong>${n}</strong></div>`,
-        )
-        .join("") ||
-      '<p class="info-note">Nenhuma questão para a combinação selecionada.</p>'
+      publishedExams() + `<section class="card reduced"><form id="setup"><div class="form-section"><div class="form-section-title"><span class="step-badge">1</span> O que você quer praticar?</div><div class="filter-grid">${filterFields()}</div><div class="filter-footer"><span id="setup-filter-status" role="status"></span><div class="actions"><button type="button" class="text-link" id="clear-setup">Limpar filtros</button><button type="button" class="primary" id="apply-setup">Aplicar filtros ${icon("search")}</button></div></div></div><div class="form-section"><div class="form-section-title"><span class="step-badge">2</span> Como será seu desafio?</div><div class="form-grid"><label>Quantidade de questões<input name="quantity" type="number" min="1" max="${published().length}" step="1" value="${Math.min(5, published().length)}" required><span class="form-help" id="quantity-help">Até ${published().length} questões disponíveis.</span></label><label>Duração em minutos<input name="minutes" type="number" min="1" max="240" step="1" value="30" required><span class="duration-options"><button type="button" data-minutes="15">15 min</button><button type="button" data-minutes="30">30 min</button><button type="button" data-minutes="60">60 min</button></span></label></div></div><div class="notice">${icon("clock")} Depois de iniciar, o tempo continua contando. Questões sem resposta são consideradas omissões, e a correção é liberada ao encerrar.</div><p class="form-error notice error" id="form-error" role="alert"></p><div class="form-actions"><span class="form-help">O desafio usa somente as questões dos filtros escolhidos.</span><button class="primary" id="start-exam">Iniciar simulado ${icon("arrow")}</button></div></form></section>`
     );
   }
   function updateSetup() {
@@ -395,9 +445,8 @@
     if (!form) return;
     const filters = Object.fromEntries(new FormData(form));
     const qs = C.filterQuestions(state.questions, filters);
-    document.querySelector("#match-count").innerHTML =
-      `${qs.length}<small>questões disponíveis</small>`;
-    document.querySelector("#match-topics").innerHTML = topicCounts(qs);
+    form.dataset.pendingFilters = "false";
+    form.querySelector("#setup-filter-status").textContent = "";
     const quantity = form.elements.quantity;
     quantity.max = String(qs.length);
     if (Number(quantity.value) > qs.length)
@@ -445,21 +494,39 @@
         .map((q, i) => {
           const selected = a.answers[q.id],
             ok = selected === q.correct;
-          return `<details class="card review-card" ${i === 0 ? "open" : ""}><summary><span><i class="review-status ${ok ? "" : "wrong"}">${ok ? "✓" : selected ? "×" : "–"}</i><strong>${i + 1}. ${e(q.title || q.theme)}</strong></span><span class="muted">${ok ? "Acerto" : selected ? "Revisar" : "Não respondida"} ${icon("chevron")}</span></summary><div class="review-inner">${meta(q)}<p class="question-text">${e(q.statement)}</p>${q.options.map((t, j) => `<div class="option ${q.correct === C.letters[j] ? "correct" : selected === C.letters[j] ? "wrong" : ""}"><span class="option-letter">${C.letters[j]}</span><span>${e(t)}${q.correct === C.letters[j] ? '<strong class="option-annotation">Gabarito</strong>' : ""}${selected === C.letters[j] ? '<strong class="option-annotation">Sua resposta</strong>' : ""}</span></div>`).join("")}<section class="review-comment"><h3>COMENTÁRIO PARA SUA REVISÃO</h3><p>${e(q.comment)}</p><small>${e(q.commentAttribution || "Comentário cadastrado na curadoria.")}</small></section>${adaptation(q)}<div class="actions">${external(q.source, "Prova original")}${external(q.answerSource, "Gabarito oficial")}${link("discussao/" + q.id, "Discutir a questão", "text-link", "chat")}</div></div></details>`;
+          const observation = q.comment?.trim() || "Nenhum comentário registrado para esta questão.";
+          const official = q.origin !== "autoral" && C.https(q.source) && C.https(q.answerSource);
+          const sources = official ? external(q.source, "Prova original") + external(q.answerSource, "Gabarito oficial") : "";
+          return `<details class="card review-card" ${i === 0 ? "open" : ""}><summary><span><i class="review-status ${ok ? "" : "wrong"}">${ok ? "✓" : selected ? "×" : "–"}</i><strong>${i + 1}. ${e(q.title || q.theme)}</strong></span><span class="muted">${ok ? "Acerto" : selected ? "Revisar" : "Não respondida"} ${icon("chevron")}</span></summary><div class="review-inner">${meta(q)}<p class="question-text">${e(q.statement)}</p>${q.options.map((t, j) => `<div class="option ${q.correct === C.letters[j] ? "correct" : selected === C.letters[j] ? "wrong" : ""}"><span class="option-letter">${C.letters[j]}</span><span>${e(t)}${q.correct === C.letters[j] ? '<strong class="option-annotation">Gabarito</strong>' : ""}${selected === C.letters[j] ? '<strong class="option-annotation">Sua resposta</strong>' : ""}</span></div>`).join("")}<section class="review-comment"><h3>${official ? "Comentário para sua revisão" : "Observações sobre o gabarito"}</h3><p class="question-text">${e(observation)}</p>${official && q.commentAttribution ? `<small>${e(q.commentAttribution)}</small>` : ""}</section>${official ? adaptation(q) : ""}<div class="actions">${sources}${link("discussao/" + q.id + "?tentativa=" + encodeURIComponent(a.id), "Discutir a questão", "text-link", "chat")}</div></div></details>`;
         })
         .join("")
     );
   }
   function performance() {
-    const s = C.aggregate(ownAttempts());
-    return (
-      head(
-        "MEU DESEMPENHO",
-        "Entenda seu ritmo. Escolha seu próximo passo.",
-        "Seus indicadores são calculados apenas a partir das tentativas concluídas neste perfil local.",
-      ) +
-      (s.attempts
-        ? `<div class="metrics">${metric("Tentativas concluídas", s.attempts, "Práticas e simulados", "clock")}${metric("Questões praticadas", s.total, "Inclui as omissões nas tentativas", "book")}${metric("Respostas corretas", s.correct, "Acertos conforme o gabarito", "check")}${metric("Aproveitamento geral", pct(s.percent), "Acertos / total de questões", "chart", true)}</div><section class="card"><h2>Seu desempenho por tema</h2>${Object.entries(
+    const attempts = completed();
+    const heading = `<div class="page-head"><h1>Meu desempenho</h1></div>`;
+    if (!attempts.length) {
+      return heading + empty("Ainda não há estatísticas",
+        "Os resultados aparecem após uma resposta no banco de questões ou a conclusão de um simulado.", "", "chart");
+    }
+    const s = C.aggregate(attempts);
+    const sections = [["pratica", "Banco de questões"], ["simulado", "Simulados"]]
+      .map(([kind, title]) => {
+        const records = attempts.filter(a => a.kind === kind);
+        if (!records.length) return "";
+        const stats = C.aggregate(records);
+        const rows = [
+          ...(kind === "simulado" ? [["Simulados concluídos", stats.attempts]] : []),
+          [kind === "simulado" ? "Questões avaliadas" : "Questões respondidas", stats.total],
+          ["Acertos", stats.correct], ["Erros", stats.wrong],
+          ...(kind === "simulado" ? [["Em branco", stats.blank]] : []),
+          ["Aproveitamento", pct(stats.percent)],
+        ];
+        return `<section class="card"><h2>${title}</h2>${rows.map(([label, value]) =>
+          `<div class="account-row"><span>${label}</span><strong>${value}</strong></div>`
+        ).join("")}</section>`;
+      }).join("");
+    return heading + `<div class="account-grid">${sections}</div><section class="card spaced"><h2>Seu desempenho por tema</h2>${Object.entries(
             s.themes,
           )
             .map(
@@ -468,58 +535,92 @@
             )
             .join(
               "",
-            )}<div class="table-wrap"><table><caption>Indicadores por tema, com denominador explícito</caption><thead><tr><th>TEMA</th><th>ACERTOS</th><th>QUESTÕES</th><th>APROVEITAMENTO</th></tr></thead><tbody>${Object.entries(
+            )}<div class="table-wrap"><table><caption>Indicadores por tema, com denominador explícito</caption><thead><tr><th>TEMA</th><th>ACERTOS</th><th>ERROS</th><th>EM BRANCO</th><th>QUESTÕES</th><th>APROVEITAMENTO</th></tr></thead><tbody>${Object.entries(
             s.themes,
           )
             .map(
               ([t, v]) =>
-                `<tr><td>${e(t)}</td><td>${v.correct}</td><td>${v.total}</td><td>${pct(Math.round((v.correct * 1000) / v.total) / 10)}</td></tr>`,
+                `<tr><td>${e(t)}</td><td>${v.correct}</td><td>${v.wrong}</td><td>${v.blank}</td><td>${v.total}</td><td>${pct(Math.round((v.correct * 1000) / v.total) / 10)}</td></tr>`,
             )
             .join(
               "",
-            )}</tbody></table></div></section><section class="card spaced"><div class="section-head"><h2>Histórico de tentativas</h2></div>${history()}</section>`
-        : empty(
-            "Seu histórico está esperando o primeiro passo",
-            "Conclua uma prática ou um simulado para conhecer seus resultados e retomar os temas que merecem atenção.",
-            link("banco", "Começar uma prática", "primary", "arrow"),
-            "chart",
-          ))
-    );
+            )}</tbody></table></div></section>`;
   }
   function materials() {
-    const params = new URLSearchParams(location.hash.split("?")[1] || ""),
-      theme = params.get("theme") || "";
-    const items = state.materials.filter(
-      (m) => m.status === "published" && (!theme || m.theme === theme),
-    );
-    return (
-      head(
-        "BIBLIOTECA DE ESTUDO",
-        "Materiais de estudo",
-        "Encontre materiais por tema, baixe anexos ou abra as referências externas identificadas.",
-      ) +
-      `<form id="material-filters" class="filter-panel"><label>Tema<select name="theme"><option value="">Todos os temas</option>${[...new Set(state.materials.filter((m) => m.status === "published").map((m) => m.theme))].map((t) => `<option ${t === theme ? "selected" : ""}>${e(t)}</option>`).join("")}</select></label><div class="filter-footer"><span>${items.length} material(is) disponível(is)</span><button class="secondary">Filtrar materiais</button></div></form><div class="library-grid">${items.map((m) => `<article class="card library-card"><span class="library-card-icon">${icon("file")}</span><div class="question-meta"><span class="chip">${e(m.theme)}</span><span class="chip neutral">${materialOrigin(m)}</span></div><h2>${e(m.title)}</h2><p>${e(m.description)}</p>${m.attachment ? `<p class="material-filename">${e(m.attachment.name)}</p>` : ""}<div class="actions">${materialAction(m)}</div></article>`).join("")}</div>` +
-      (items.length
-        ? ""
-        : empty(
-            "Nenhum material para esse tema",
-            "Escolha outro tema para consultar as referências disponíveis.",
-            link("materiais", "Ver todos os materiais", "secondary"),
-          ))
-    );
+    const theme = new URLSearchParams(location.hash.split("?")[1]).get("theme") || "";
+    return head("BIBLIOTECA DE ESTUDO", "Materiais de estudo",
+      "Digite um tema ou escolha uma sugestão para consultar os materiais publicados.") +
+      `<form id="material-filters" class="filter-panel">
+        <label for="material-theme">Tema</label>
+        <input id="material-theme" name="theme" list="material-themes" value="${e(theme)}" placeholder="Digite ou escolha um tema" autocomplete="off" required>
+        <datalist id="material-themes"></datalist>
+        <div class="actions spaced"><button class="primary">Aplicar filtro ${icon("search")}</button>
+        <button type="button" class="text-link" id="clear-material-theme">Limpar filtro</button></div>
+      </form><div id="material-results" aria-live="polite"></div>`;
+  }
+  function refreshMaterials() {
+    const input = document.querySelector("#material-theme");
+    if (!input) return;
+    const publishedMaterials = state.materials.filter(m => m.status === "published");
+    const suggestedThemes = ["Referências oficiais", "Requisitos de software", "Modelagem UML", "Gestão de conteúdos", "Banco de questões", "Simulados"];
+    const themes = [...new Set([...suggestedThemes, ...publishedMaterials.map(m => m.theme)])].sort((a, b) => a.localeCompare(b, "pt-BR"));
+    document.querySelector("#material-themes").innerHTML = themes.map(t => `<option value="${e(t)}"></option>`).join("");
+    const results = document.querySelector("#material-results");
+    const applied = new URLSearchParams(location.hash.split("?")[1]).get("theme")?.trim();
+    if (!applied || input.value.trim() !== applied) {
+      results.replaceChildren();
+      return;
+    }
+    const normalize = text => text.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase("pt-BR").trim();
+    const query = normalize(applied);
+    const exact = themes.some(t => normalize(t) === query);
+    const matches = publishedMaterials.filter(m => exact ? normalize(m.theme) === query : normalize(m.theme).includes(query));
+    results.innerHTML = matches.length ? `<div class="library-grid">${matches.map(m =>
+      `<article class="card library-card"><div class="question-meta"><span class="chip">${e(m.theme)}</span><span class="chip neutral">${materialOrigin(m)}</span></div>
+      <h2>${e(m.title)}</h2><p>${e(m.description)}</p>
+      ${m.attachment ? `<p class="material-filename">${e(m.attachment.name)}</p>` : ""}
+      <div class="actions">${materialAction(m)}</div></article>`
+    ).join("")}</div>` : empty("Nenhum material encontrado", "Tente outro tema ou escolha uma das sugestões disponíveis.", "", "file");
+  }
+  function managerPanel(filter) {
+    const students = new Set(state.accounts.filter(a => a.role !== "gestor").map(a => a.id));
+    const attempts = state.attempts.filter(a => students.has(a.owner) && a.ended != null);
+    const participants = new Set(attempts.map(a => a.owner)).size;
+    const summary = C.aggregate(attempts);
+    const themes = Object.entries(summary.themes).sort(([first, a], [second, b]) =>
+      a.correct / a.total - b.correct / b.total || b.total - a.total || first.localeCompare(second, "pt-BR"));
+    const rows = themes.map(([theme, { correct, total }]) => {
+      const percent = correct * 100 / total;
+      return `<li><div><strong>${e(theme)}</strong><span>${correct} de ${total} · ${pct(percent)}</span></div><div class="bar" aria-hidden="true"><span style="width:${percent}%"></span></div></li>`;
+    }).join("");
+    return `<div class="page-head"><div><h1>Painel acadêmico</h1><p>Bem-vindo de volta, ${e(account().name)}!</p></div></div>
+      <div class="metrics">${metric("Alunos participantes", participants, "", "user")}
+      ${metric("Atividades concluídas", attempts.length, "", "clock")}
+      ${metric("Aproveitamento geral", summary.total ? pct(summary.percent) : "—", "Acertos sobre questões avaliadas", "chart", true)}</div>
+      <section class="card"><h2>Aproveitamento por tema</h2>${rows
+        ? `<ul class="manager-themes">${rows}</ul>`
+        : "<p>Aguardando a primeira atividade concluída.</p>"}</section>`;
   }
   function auth(signup = false) {
-    return `<div class="auth-layout"><section class="auth-story"><div><p class="eyebrow">APRENDER É CONSTRUIR CAMINHOS</p><h2>Seu próximo passo<br>merece <em>atenção.</em></h2><p>Um espaço para praticar, compreender suas respostas e voltar ao que realmente importa: aprender.</p><div class="auth-points"><div>${icon("book")} Questões com origem identificada</div><div>${icon("clock")} Desafios com tempo definido</div><div>${icon("chart")} Um histórico que acompanha seu ritmo</div></div></div><small>Protótipo acadêmico UNIFOR · Grupo 2.<br>Cadastro e sessão funcionam somente neste navegador. Nenhum dado é enviado a um serviço de contas.</small></section><section class="auth-form-panel"><p class="eyebrow">${signup ? "SEU ESPAÇO COMEÇA AQUI" : "BOM TER VOCÊ DE VOLTA"}</p><h1>${signup ? "Crie seu espaço de estudo." : "Entre para continuar."}</h1><p class="intro">${signup ? "Cadastre uma conta local para separar seu histórico neste navegador." : "Acesse a conta que você cadastrou neste navegador."}</p><form id="auth-form" data-mode="${signup ? "signup" : "login"}">${signup ? '<label>Seu nome<input name="name" autocomplete="name" required maxlength="80" placeholder="Como você gostaria de ser chamado?"></label>' : ""}<label>E-mail<input type="email" name="email" autocomplete="email" required maxlength="200" placeholder="Seu endereço de e-mail"></label><div class="password-field"><label for="password">Senha<input type="password" name="password" id="password" autocomplete="${signup ? "new-password" : "current-password"}" required minlength="8" maxlength="128" placeholder="${signup ? "Pelo menos 8 caracteres" : "Sua senha local"}"></label><button type="button" class="password-toggle" data-password="password" aria-controls="password">${icon("eye")}<span>Mostrar senha</span></button></div>${signup ? '<label>Confirme sua senha<input type="password" name="confirmation" autocomplete="new-password" required minlength="8" maxlength="128" placeholder="Digite a senha novamente"></label><label class="check-label"><input type="checkbox" name="accept" required><span>Entendo que esta conta é local e que não há recuperação por e-mail ou sincronização entre dispositivos.</span></label>' : ""}<p id="form-error" class="form-error notice error" role="alert"></p><button class="primary" id="auth-submit">${signup ? "Criar conta local" : "Entrar no meu espaço"} ${icon("arrow")}</button></form><p class="auth-bottom">${signup ? 'Já criou sua conta? <a href="#entrar">Entrar</a>' : 'Ainda não tem conta? <a href="#cadastro">Criar conta local</a>'}</p><div class="auth-divider">ou</div><a href="#inicio" class="guest-link">Continuar explorando como visitante →</a></section></div>`;
+    const profileField = signup ? `<fieldset class="profile-choice"><legend>Qual é o seu perfil?</legend>
+      <div><label><input type="radio" name="role" value="estudante" required><span>${icon("book")} Sou aluno</span></label>
+      <label><input type="radio" name="role" value="gestor" required><span>${icon("chart")} Sou gestor acadêmico</span></label></div>
+      </fieldset>` : "";
+    return `<div class="auth-layout"><section class="auth-story"><div><p class="eyebrow">APRENDER É CONSTRUIR CAMINHOS</p><h2>Seu próximo passo<br>merece <em>atenção.</em></h2><p>Um espaço para praticar, compreender suas respostas e voltar ao que realmente importa: aprender.</p><div class="auth-points"><div>${icon("book")} Questões com origem identificada</div><div>${icon("clock")} Desafios com tempo definido</div><div>${icon("chart")} Um histórico que acompanha seu ritmo</div></div></div><small class="auth-credits"><strong>Projeto Acadêmico</strong><br />Mário Gonçalves<br />Ana Gabriella<br />Samir Figueiredo<br />Maria Fabielen</small></section><section class="auth-form-panel"><p class="eyebrow">${signup ? "SEU ESPAÇO COMEÇA AQUI" : "BOM TER VOCÊ DE VOLTA"}</p><h1>${signup ? "Crie sua conta." : "Entre para continuar."}</h1><p class="intro">${signup ? "Crie seu perfil para acessar a área correspondente na plataforma." : "Acesse a conta que você cadastrou na plataforma."}</p><form id="auth-form" data-mode="${signup ? "signup" : "login"}">${profileField}${signup ? '<label>Seu nome<input name="name" autocomplete="name" required maxlength="80" placeholder="Como você gostaria de ser chamado?"></label>' : ""}<label>E-mail<input type="email" name="email" autocomplete="email" required maxlength="200" placeholder="Seu endereço de e-mail"></label><div class="password-field"><label for="password">Senha<input type="password" name="password" id="password" autocomplete="${signup ? "new-password" : "current-password"}" required minlength="8" maxlength="128" placeholder="${signup ? "Pelo menos 8 caracteres" : "Sua senha"}"></label><button type="button" class="password-toggle" data-password="password" aria-controls="password">${icon("eye")}<span>Mostrar senha</span></button></div>${signup ? '<label>Confirme sua senha<input type="password" name="confirmation" autocomplete="new-password" required minlength="8" maxlength="128" placeholder="Digite a senha novamente"></label>' : ""}<p id="form-error" class="form-error notice error" role="alert"></p><button class="primary" id="auth-submit">${signup ? "Criar uma conta" : "Entrar no meu espaço"} ${icon("arrow")}</button></form><p class="auth-bottom">${signup ? 'Já criou sua conta? <a href="#entrar">Entrar</a>' : 'Ainda não tem Conta? <a href="#cadastro">Criar uma conta</a>.'}</p></section></div>`;
   }
   function accountPage() {
     const a = account();
+    if (isManager()) {
+      return head("GESTOR ACADÊMICO", "Minha conta", "Perfil de acompanhamento acadêmico.") +
+        `<section class="card reduced"><div class="account-profile"><span class="avatar large">${e(initials(a.name))}</span><div><h2>${e(a.name)}</h2><p>${e(a.email)}</p></div></div><div class="account-row"><span>Perfil</span><strong>Gestor Acadêmico</strong></div><div class="actions spaced account-actions"><button class="secondary account-action" id="logout">${icon("logout")}Sair da conta</button><button class="danger account-action" id="delete-account">${icon("trash")}Excluir conta</button></div></section>`;
+    }
     return (
       head(
         "CONTA E PRIVACIDADE",
         "Seu espaço, suas escolhas.",
         "Gerencie sua sessão e entenda como seus dados de estudo são usados neste protótipo.",
       ) +
-      `<div class="account-grid"><section class="card"><div class="account-profile"><span class="avatar large">${a ? e(initials(a.name)) : icon("user")}</span><div><h2>${a ? e(a.name) : "Visitante local"}</h2><p>${a ? e(a.email) : "Você está explorando sem uma conta."}</p></div></div><div class="account-row"><span>Histórico deste perfil</span><strong>${completed().length} tentativa(s)</strong></div><div class="account-row"><span>Modo de navegação</span><strong>${curator ? "Curadoria de avaliação" : "Estudo"}</strong></div><div class="actions spaced">${a ? `<button class="secondary" id="logout">Sair da conta ${icon("logout")}</button>` : link("entrar", "Entrar", "primary", "arrow")}${!a ? link("cadastro", "Criar conta", "secondary") : ""}<button class="secondary" id="curator-mode">${curator ? "Voltar ao modo estudo" : "Avaliar curadoria"}</button></div>${a ? '<button class="text-link spaced" id="delete-account">Excluir esta conta local</button>' : ""}</section><section class="card"><h2>Privacidade por clareza.</h2><p class="info-note">Contas, respostas, mensagens e alterações ficam apenas neste navegador. Senhas locais são derivadas com PBKDF2 e sal aleatório; isso não equivale à autenticação de um serviço de produção. A curadoria é um modo de avaliação da interface.</p><p class="info-note">O armazenamento pode ser removido pelo navegador. Não há integração institucional, recuperação por e-mail ou comunicação com outros participantes.</p><button id="erase" class="danger">Apagar todos os dados locais ${icon("archive")}</button><p class="data-note">A seleção original de questões e fontes será restaurada. Contas, respostas, mensagens e conteúdo cadastrado serão apagados deste navegador.</p></section></div>`
+      `<div><section class="card reduced"><div class="account-profile"><span class="avatar large">${a ? e(initials(a.name)) : icon("user")}</span><div><h2>${a ? e(a.name) : "Visitante"}</h2><p>${a ? e(a.email) : "Você está explorando sem uma conta."}</p></div></div><div class="account-row"><span>Perfil</span><strong>${a ? "Aluno" : "Visitante"}</strong></div><div class="actions spaced">${a ? `<button class="secondary account-action" id="logout">${icon("logout")}Sair da conta</button><button class="danger account-action" id="delete-account">${icon("trash")}Excluir conta</button>` : link("entrar", "Entrar", "primary", "arrow")}${!a ? link("cadastro", "Criar conta", "secondary") : ""}</div></section></div>`
     );
   }
   function initials(name) {
@@ -531,25 +632,14 @@
       .join("")
       .toLocaleUpperCase("pt-BR");
   }
-  function curatorGate() {
-    return (
-      head(
-        "CURADORIA DE CONTEÚDO",
-        "Um olhar cuidadoso sobre cada conteúdo.",
-        "A manutenção do catálogo faz parte da experiência administrativa do protótipo.",
-      ) +
-      `<section class="card">${empty("Entrar no modo de curadoria", "Neste protótipo, o modo de curadoria permite avaliar cadastro, edição, publicação e arquivamento. As alterações ficam neste navegador.", '<button class="primary" id="curator-mode">Avaliar curadoria</button>', "shield")}</section>`
-    );
-  }
   function admin(kind = "questoes") {
-    if (!curator) return curatorGate();
     const isQ = kind !== "materiais",
       items = isQ ? state.questions : state.materials;
     return (
       head(
-        "CURADORIA",
-        "Conteúdo com origem e contexto.",
-        "Cadastre, revise e mantenha os conteúdos. Edições não alteram a fotografia das tentativas já realizadas.",
+        isQ ? "BANCO DE QUESTÕES" : "MATERIAIS DE ESTUDO",
+        isQ ? "Banco de questões." : "Materiais de estudo.",
+        isQ ? "Cadastre, revise e mantenha as questões do banco." : "Cadastre, revise e mantenha os materiais de estudo.",
         link(
           isQ ? "editar-questao" : "editar-material",
           isQ ? "Nova questão" : "Novo material",
@@ -557,11 +647,10 @@
           "plus",
         ),
       ) +
-      `<nav class="tabs" aria-label="Tipo de conteúdo"><a class="${isQ ? "active" : ""}" href="#admin/questoes">Questões <small>${state.questions.length}</small></a><a class="${!isQ ? "active" : ""}" href="#admin/materiais">Materiais <small>${state.materials.length}</small></a></nav><section class="card"><div class="section-head"><div><h2>${isQ ? "Banco de questões" : "Biblioteca de materiais"}</h2><p>Catálogo compartilhado entre os perfis deste navegador.</p></div><span class="tag">Modo de avaliação</span></div><div class="table-wrap"><table><thead><tr><th>CONTEÚDO</th><th>${isQ ? "EDIÇÃO" : "TEMA"}</th><th>SITUAÇÃO</th><th>AÇÕES</th></tr></thead><tbody>${items.map((item) => `<tr><td><strong>${e(item.title || item.theme)}</strong><small>${isQ ? `${e(shortCourse(item.course))} · Questão ${e(item.number)} · v${item.version || 1}` : e(item.description.slice(0, 85))}</small></td><td>${isQ ? item.year : e(item.theme)}</td><td><span class="status-pill ${item.status}">${item.status === "published" ? "Publicado" : item.status === "draft" ? "Rascunho" : "Arquivado"}</span>${!isQ && item.status === "archived" && item.archivedAt ? `<small>Arquivado em ${e(date(item.archivedAt))}</small>` : ""}</td><td><div class="table-actions"><a class="icon-button" href="#${isQ ? "editar-questao" : "editar-material"}/${item.id}" aria-label="Editar ${e(item.title || item.theme)}">${icon("edit")}</a>${item.status !== "archived" ? `<button class="icon-button" data-archive="${e(item.id)}" data-kind="${isQ ? "question" : "material"}" aria-label="Arquivar ${e(item.title || item.theme)}">${icon("archive")}</button>` : ""}${isQ ? "" : `<button type="button" class="icon-button delete-material" data-delete-material="${e(item.id)}" aria-label="Excluir ${e(item.title)}" title="Excluir material">${icon("trash")}</button>`}</div></td></tr>`).join("")}</tbody></table></div></section>`
+      `<nav class="tabs" aria-label="Tipo de conteúdo"><a class="active" href="#${isQ ? "admin/questoes" : "admin/materiais"}">${isQ ? "Questões" : "Materiais"} <small>${isQ ? state.questions.length : state.materials.length}</small></a></nav><section class="card"><div class="section-head"><div><h2>${isQ ? "Banco de questões" : "Biblioteca de materiais"}</h2><p>${isQ ? "Questões disponíveis no banco." : "Materiais de estudo publicados."}</p></div><span class="tag">Gestão acadêmica</span></div><div class="table-wrap"><table><thead><tr><th>CONTEÚDO</th><th>${isQ ? "EDIÇÃO" : "TEMA"}</th><th>SITUAÇÃO</th><th>AÇÕES</th></tr></thead><tbody>${items.map((item) => `<tr><td><strong>${e(item.title || item.theme)}</strong><small>${isQ ? `${e(shortCourse(item.course))} · Questão ${e(item.number)} · v${item.version || 1}` : e(item.description.slice(0, 85))}</small></td><td>${isQ ? item.year : e(item.theme)}</td><td><span class="status-pill ${item.status}">${item.status === "published" ? "Publicado" : item.status === "draft" ? "Rascunho" : "Arquivado"}</span>${!isQ && item.status === "archived" && item.archivedAt ? `<small>Arquivado em ${e(date(item.archivedAt))}</small>` : ""}</td><td><div class="table-actions"><a class="icon-button" href="#${isQ ? "editar-questao" : "editar-material"}/${item.id}" aria-label="Editar ${e(item.title || item.theme)}">${icon("edit")}</a>${item.status !== "archived" ? `<button class="icon-button" data-archive="${e(item.id)}" data-kind="${isQ ? "question" : "material"}" aria-label="Arquivar ${e(item.title || item.theme)}">${icon("archive")}</button>` : ""}${isQ ? "" : `<button type="button" class="icon-button delete-material" data-delete-material="${e(item.id)}" aria-label="Excluir ${e(item.title)}" title="Excluir material">${icon("trash")}</button>`}</div></td></tr>`).join("")}</tbody></table></div></section>`
     );
   }
   function questionEditor(id) {
-    if (!curator) return curatorGate();
     const existing = state.questions.find((q) => q.id === id);
     if (id && !existing) return missing();
     const q = existing || {
@@ -586,11 +675,10 @@
           : "Uma nova oportunidade de aprender.",
         "Informe a origem e confira o gabarito. Uma edição cria uma nova versão para as próximas tentativas.",
       ) +
-      `<section class="card reduced"><form id="question-form" data-id="${e(id || "")}" data-revision="${q.version || 1}-${e(q.status || "")}"><div class="form-section"><div class="form-section-title"><span class="step-badge">1</span> Identificação e origem</div><div class="form-grid"><label class="full">Título da questão<input name="title" required maxlength="150" value="${e(q.title)}"></label><label>Ano da prova<input type="number" name="year" required min="2004" max="${new Date().getFullYear()}" value="${q.year}"></label><label>Curso<input name="course" required maxlength="150" value="${e(q.course)}"></label><label>Componente<select name="component">${["Formação geral", "Componente específico"].map((c) => `<option ${q.component === c ? "selected" : ""}>${c}</option>`).join("")}</select></label><label>Tema<input name="theme" required maxlength="120" value="${e(q.theme)}"></label><label>Número original<input name="number" required maxlength="20" value="${e(q.number)}"></label><label>URL HTTPS da prova<input type="url" name="source" required value="${e(q.source)}"></label><label class="full">URL HTTPS do gabarito<input type="url" name="answerSource" required value="${e(q.answerSource)}"></label></div></div><div class="form-section"><div class="form-section-title"><span class="step-badge">2</span> Questão e alternativas</div><div class="form-grid"><label class="full">Enunciado<textarea name="statement" required maxlength="20000">${e(q.statement)}</textarea></label>${C.letters.map((l, i) => `<label class="full">Alternativa ${l}<textarea name="option${l}" required maxlength="5000">${e(q.options[i])}</textarea></label>`).join("")}<label>Gabarito<select name="correct">${C.letters.map((l) => `<option ${q.correct === l ? "selected" : ""}>${l}</option>`).join("")}</select></label><label class="full">Comentário para revisão<textarea name="comment" required maxlength="10000">${e(q.comment)}</textarea></label></div></div><div class="form-section"><div class="form-section-title"><span class="step-badge">3</span> Conferência e publicação</div><label class="check-label"><input type="checkbox" name="reviewed"><span>Conferi os campos, a fonte, o gabarito e o comentário desta versão e quero publicá-la. Sem esta confirmação, a questão ficará em rascunho.</span></label>${q.adapted ? '<p class="data-note">Esta questão é uma adaptação de prova oficial. Preserve a identificação da adaptação e as referências.</p>' : ""}<p id="form-error" class="form-error notice error" role="alert"></p><div class="form-actions">${link("admin/questoes", "Cancelar", "text-link")}<button class="primary">Salvar questão ${icon("check")}</button></div></div></form></section>`
+      `<section class="card reduced"><form id="question-form" data-id="${e(id || "")}" data-revision="${q.version || 1}-${e(q.status || "")}"><div class="form-section"><div class="form-section-title"><span class="step-badge">1</span> Identificação e origem</div><div class="form-grid"><label class="full">Título da questão<input name="title" required maxlength="150" value="${e(q.title)}"></label><label>Ano da prova<input type="number" name="year" required min="2004" max="${new Date().getFullYear()}" value="${q.year}"></label><label>Curso<input name="course" required maxlength="150" value="${e(q.course)}"></label><label>Componente<select name="component">${["Formação geral", "Componente específico"].map((c) => `<option ${q.component === c ? "selected" : ""}>${c}</option>`).join("")}</select></label><label>Tema<input name="theme" required maxlength="120" value="${e(q.theme)}"></label><label>Número original<input name="number" required maxlength="20" value="${e(q.number)}"></label><label>URL HTTPS da prova<input type="url" name="source" required value="${e(q.source)}"></label><label class="full">URL HTTPS do gabarito<input type="url" name="answerSource" required value="${e(q.answerSource)}"></label></div></div><div class="form-section"><div class="form-section-title"><span class="step-badge">2</span> Questão e alternativas</div><div class="form-grid"><label class="full">Enunciado<textarea name="statement" required maxlength="20000">${e(q.statement)}</textarea></label>${C.letters.map((l, i) => `<label class="full">Alternativa ${l}<textarea name="option${l}" required maxlength="5000">${e(q.options[i])}</textarea></label>`).join("")}<label>Gabarito<select name="correct">${C.letters.map((l) => `<option ${q.correct === l ? "selected" : ""}>${l}</option>`).join("")}</select></label><label class="full">Observações sobre o gabarito<textarea name="comment" required maxlength="10000">${e(q.comment)}</textarea></label></div></div><div class="form-section"><div class="form-section-title"><span class="step-badge">3</span> Conferência e publicação</div><label class="check-label"><input type="checkbox" name="reviewed"><span>Conferi os campos, a fonte, o gabarito e o comentário desta versão e quero publicá-la. Sem esta confirmação, a questão ficará em rascunho.</span></label>${q.adapted ? '<p class="data-note">Esta questão é uma adaptação de prova oficial. Preserve a identificação da adaptação e as referências.</p>' : ""}<p id="form-error" class="form-error notice error" role="alert"></p><div class="form-actions">${link("admin/questoes", "Cancelar", "text-link")}<button class="primary">Salvar questão ${icon("check")}</button></div></div></form></section>`
     );
   }
   function materialEditor(id) {
-    if (!curator) return curatorGate();
     const existing = state.materials.find((m) => m.id === id);
     if (id && !existing) return missing();
     const m = existing || {
@@ -603,17 +691,15 @@
       head(
         "CURADORIA DE MATERIAIS",
         id ? "Editar material" : "Novo material",
-        "Identifique o conteúdo, anexe um arquivo e escolha quando ele aparece na biblioteca deste navegador.",
+        "Identifique o conteúdo, anexe um arquivo e escolha quando ele aparece na biblioteca.",
       ) +
-      `<section class="card reduced"><form id="material-form" data-id="${e(id || "")}" data-revision="${m.updatedAt || 0}" class="form-grid"><label class="full">Título<input name="title" required maxlength="150" value="${e(m.title)}"></label><label>Tema<input name="theme" required maxlength="120" value="${e(m.theme)}"></label><label>Situação<select name="status"><option value="published" ${m.status === "published" ? "selected" : ""}>Publicado</option><option value="archived" ${m.status === "archived" ? "selected" : ""}>Arquivado</option></select></label><label class="full">Descrição<textarea name="description" required maxlength="2000">${e(m.description)}</textarea></label>${m.attachment || m.url ? `<p class="full data-note material-filename">Origem atual: ${m.attachment ? e(m.attachment.name) : materialOrigin(m)}</p>` : ""}<label class="full attachment-field"><span>${m.attachment || m.url ? "Substituir por um arquivo" : "Anexar arquivo"}</span><span class="attachment-picker"><input type="file" name="attachment" accept="${Object.keys(C.attachmentTypes).map((ext) => "." + ext).join(",")}" aria-describedby="attachment-help" ${id ? "" : "required"}><span class="attachment-button" aria-hidden="true">Selecionar arquivo</span><span class="attachment-name" aria-hidden="true">Nenhum arquivo selecionado</span></span></label><p class="full data-note" id="attachment-help">PDF, PNG, JPG, WebP, GIF, DOCX, PPTX ou XLSX. Até 15 MB por arquivo. O anexo fica disponível somente neste navegador.</p><p id="form-error" class="form-error notice error full" role="alert"></p><div class="form-actions full">${link("admin/materiais", "Cancelar", "text-link")}<button class="primary">Salvar material ${icon("check")}</button></div></form></section>`
+      `<section class="card reduced"><form id="material-form" data-id="${e(id || "")}" data-revision="${m.updatedAt || 0}" class="form-grid"><label class="full">Título<input name="title" required maxlength="150" value="${e(m.title)}"></label><label>Tema<input name="theme" required maxlength="120" value="${e(m.theme)}"></label><label>Situação<select name="status"><option value="published" ${m.status === "published" ? "selected" : ""}>Publicado</option><option value="archived" ${m.status === "archived" ? "selected" : ""}>Arquivado</option></select></label><label class="full">Descrição<textarea name="description" required maxlength="2000">${e(m.description)}</textarea></label>${m.attachment || m.url ? `<p class="full data-note material-filename">Origem atual: ${m.attachment ? e(m.attachment.name) : materialOrigin(m)}</p>` : ""}<label class="full attachment-field"><span>${m.attachment || m.url ? "Substituir por um arquivo" : "Anexar arquivo"}</span><span class="attachment-picker"><input type="file" name="attachment" accept="${Object.keys(C.attachmentTypes).map((ext) => "." + ext).join(",")}" aria-describedby="attachment-help" ${id ? "" : "required"}><span class="attachment-button" aria-hidden="true">Selecionar arquivo</span><span class="attachment-name" aria-hidden="true">Nenhum arquivo selecionado</span></span></label><p class="full data-note" id="attachment-help">PDF, PNG, JPG, WebP, GIF, DOCX, PPTX ou XLSX. Até 15 MB por arquivo. O anexo fica disponível somente na plataforma.</p><p id="form-error" class="form-error notice error full" role="alert"></p><div class="form-actions full">${link("admin/materiais", "Cancelar", "text-link")}<button class="primary">Salvar material ${icon("check")}</button></div></form></section>`
     );
   }
   function discussion(id) {
-    const q =
-      state.questions.find((q) => q.id === id) ||
-      ownAttempts()
-        .flatMap((a) => a.questions)
-        .find((q) => q.id === id);
+    const attemptId = new URLSearchParams(location.hash.split("?")[1]).get("tentativa");
+    const attempt = completed().find(a => a.id === attemptId);
+    const q = attempt?.questions.find(item => item.id === id) || state.questions.find(item => item.id === id);
     if (!q) return missing();
     const messages = state.messages.filter(
       (m) => m.question === id && !m.hidden,
@@ -622,54 +708,129 @@
       head(
         "DISCUSSÃO DA QUESTÃO",
         e(q.title || q.theme),
-        "Registre sua dúvida e volte a ela durante a revisão. As mensagens são locais, sem uma comunidade conectada.",
+        "Publique sua dúvida sobre a questão. As respostas do gestor aparecem junto à mensagem.",
       ) +
-      `<div class="two-column"><section class="card">${messages.length ? messages.map((m) => `<article class="discussion-message"><div class="message-head"><span class="avatar">${e(initials(m.author || "Visitante local"))}</span><div><strong>${e(m.author || "Visitante local")}</strong><br><small>${date(m.created)} · Registro local</small></div></div><p class="question-text">${e(m.text)}</p><button class="text-link" data-report="${m.id}">Sinalizar mensagem</button></article>`).join("") : empty("Uma dúvida pode abrir um novo caminho", "Ainda não há mensagens nesta questão. Registre uma observação para sua revisão.", "", "chat")}<form id="message-form" data-id="${id}" class="spaced"><label>Sua mensagem<textarea name="text" required maxlength="2000" placeholder="Que ponto você gostaria de compreender melhor?"></textarea></label><button class="primary spaced">Publicar mensagem local ${icon("chat")}</button></form></section>${questionInfo(q)}</div>`
+      `<div class="two-column"><section class="card">${messages.length ? messages.map((m) => `<article class="discussion-message">${m.replies?.length ? '<div class="notice">Há uma resposta nova do Gestor Acadêmico.</div>' : ""}<div class="message-head"><span class="avatar">${e(initials(m.author || "Visitante"))}</span><div><strong>${e(m.author || "Visitante")}</strong><br><small>${date(m.created)} · Registro</small></div></div><p class="question-text">${e(m.text)}</p>${replies(m)}</article>`).join("") : empty("Uma dúvida pode abrir um novo caminho", "Ainda não há mensagens nesta questão. Registre uma observação para sua revisão.", "", "chat")}<form id="message-form" data-attempt="${e(attempt?.id || "")}" data-id="${id}" class="spaced"><label>Sua mensagem<textarea name="text" required maxlength="2000" placeholder="Que ponto você gostaria de compreender melhor?"></textarea></label><button class="primary spaced">Publicar mensagem ${icon("chat")}</button></form></section>${questionInfo(q)}</div>`
     );
   }
-  function moderation() {
-    if (!curator) return curatorGate();
-    return (
-      head(
-        "MODERAÇÃO",
-        "Cuidado também faz parte do aprendizado.",
-        "Analise as sinalizações locais e registre uma justificativa para cada decisão.",
-      ) +
-      (state.reports.length
-        ? state.reports
-            .map((r) => {
-              const m = state.messages.find((m) => m.id === r.message);
-              return `<section class="card moderation-card"><p class="overline">${r.decision ? "ANÁLISE CONCLUÍDA" : "AGUARDANDO ANÁLISE"}</p><p class="question-text">${e(m?.text || "Mensagem indisponível")}</p><p class="info-note"><strong>Motivo:</strong> ${e(r.reason)}</p>${r.decision ? `<div class="notice">Decisão: ${e(r.decision)} · ${e(r.justification)}</div>` : `<form class="moderate-form form-grid" data-id="${r.id}"><label>Decisão<select name="decision"><option value="ocultar">Ocultar mensagem</option><option value="manter">Manter mensagem</option></select></label><label>Justificativa<input name="justification" required maxlength="500"></label><div class="full"><button class="secondary">Registrar decisão</button></div></form>`}</section>`;
-            })
-            .join("")
-        : empty(
-            "Nenhuma mensagem sinalizada",
-            "As sinalizações feitas na discussão aparecerão aqui para análise.",
-            "",
-            "shield",
-          ))
-    );
+  function replies(message) {
+    return (message.replies || []).map(reply =>
+      `<div class="review-comment"><strong>Gestor Acadêmico · ${e(reply.author)}</strong><small>${date(reply.created)}</small><p>${e(reply.text)}</p></div>`
+    ).join("");
+  }
+  function doubtContext(message) {
+    if (!message.question) return {};
+    const candidates = state.attempts.filter(a => a.owner === message.owner &&
+      a.ended != null && a.questions.some(q => q.id === message.question));
+    const previous = candidates.filter(a => a.ended <= message.created);
+    const history = previous.map(a => ({ ended: a.ended, marked: a.answers?.[message.question] ?? null }));
+    const sameAnswer = new Set(history.map(item => item.marked)).size === 1;
+    const attempt = message.attemptId ? candidates.find(a => a.id === message.attemptId)
+      : sameAnswer ? previous[0] : undefined;
+    const question = attempt?.questions.find(q => q.id === message.question)
+      || state.questions.find(q => q.id === message.question) || previous[0]?.questions.find(q => q.id === message.question);
+    const marked = Object.hasOwn(message, "selectedAnswer") ? message.selectedAnswer : attempt?.answers?.[message.question];
+    const titles = new Set(previous.map(a => a.title).filter(Boolean));
+    const examTitle = message.attemptId ? attempt?.title : titles.size === 1 ? [...titles][0] : "";
+    return { question, examTitle, marked, attempt, history: !message.attemptId && !sameAnswer ? history : [] };
+  }
+  function managerDoubts() {
+    return state.messages.filter(m => !m.hidden && !m.clearedBy?.includes(userId)).slice().reverse();
+  }
+  function exportDoubts() {
+    const messages = managerDoubts();
+    if (!messages.length) return;
+    const exported = new Map(messages.map(m => [m.id, m.replies?.length || 0]));
+    const rows = [["Aluno", "Data", "Dúvida", "Enunciado", ...C.letters.map(l => "Alternativa " + l), "Gabarito", "Resposta do aluno", "Histórico de marcações", "Situação", "Gestor", "Data da resposta", "Resposta do gestor"]];
+    for (const m of messages) {
+      const { question, marked, attempt, history } = doubtContext(m);
+      const base = [m.author, date(m.created), m.text, question?.statement, ...C.letters.map((_, i) => question?.options[i]),
+        question?.correct, marked || (attempt ? "Em branco" : question ? "Tentativa não identificada" : ""),
+        history?.map(item => date(item.ended) + " — " + (item.marked || "Em branco")).join("\n")];
+      if (!m.replies?.length) rows.push([...base, "Aguardando resposta"]);
+      else for (const reply of m.replies) rows.push([...base, "Respondida", reply.author, date(reply.created), reply.text]);
+    }
+    const url = URL.createObjectURL(doubtsWorkbook(rows));
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "duvidas-dos-alunos-" + new Date().toISOString().slice(0, 10) + ".xlsx";
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    const manager = userId;
+    dialog("Limpar dúvidas do painel?", "Confira o arquivo baixado. Ao confirmar, as dúvidas exportadas serão arquivadas no seu painel.", "Limpar painel", () => {
+      if (!isManager() || userId !== manager) return;
+      const previous = state.messages;
+      state.messages = previous.map(m => exported.get(m.id) === (m.replies?.length || 0)
+        ? { ...m, clearedBy: [...new Set([...(m.clearedBy || []), manager])] } : m);
+      if (!save()) state.messages = previous;
+      render();
+    });
+  }
+  function studentQuestions() {
+    const messages = managerDoubts();
+    const action = `<button type="button" id="export-doubts" class="secondary" ${messages.length ? "" : "disabled"}>Limpar e gerar relatório</button>`;
+    return head("GESTOR ACADÊMICO", "Dúvidas dos alunos", "Consulte as perguntas e responda aos alunos.", action) +
+      (messages.length ? messages.map(m => {
+        const { question, examTitle, marked, attempt, history } = doubtContext(m);
+        const context = question ? `${meta(question, examTitle)}<p class="question-text">${e(question.statement)}</p>${marked ? "" : `<p>${attempt ? "Questão deixada em branco." : history?.length ? "Marcações em tentativas anteriores (dúvida sem vínculo exato)." : "Resposta da tentativa indisponível."}</p>`}<div class="options">${question.options.map((option, index) => { const letter = C.letters[index]; return `<div class="option ${question.correct === letter ? "correct" : marked === letter ? "wrong" : ""}"><span class="option-letter">${letter}</span><span>${e(option)}${(history || []).filter(item => item.marked === letter).map(item => `<strong class="option-annotation">Marcada em ${date(item.ended)}</strong>`).join("")}${question.correct === letter ? '<strong class="option-annotation">Gabarito</strong>' : ""}${marked === letter ? '<strong class="option-annotation">Aluno marcou</strong>' : ""}</span></div>`; }).join("")}</div>` : "";
+        return `<section class="card spaced"><h2>${e(question?.title || question?.theme || "Dúvida geral")}</h2>
+          ${context}<strong>${e(m.author)}</strong> · <small>${date(m.created)}</small><p class="question-text">${e(m.text)}</p>${replies(m)}
+          <form class="reply-form" data-id="${e(m.id)}"><label>Sua resposta<textarea required name="text" maxlength="2000"></textarea></label>
+          <button class="primary spaced">Enviar resposta</button></form></section>`;
+      }).join("") : empty("Nenhuma dúvida publicada", "As mensagens dos alunos aparecerão aqui.", "", "chat"));
+  }
+  function studentDoubts() {
+    const messages = state.messages.filter(m => !m.hidden && m.owner === userId).slice().reverse();
+    return head("ESPAÇO DE ESTUDO", "Minhas dúvidas", "Envie uma pergunta ao Gestor Acadêmico e acompanhe as respostas.") +
+      `<section class="card spaced"><h2>Enviar uma dúvida</h2><form id="student-doubt-form" class="spaced"><label>Sua dúvida<textarea name="text" required maxlength="2000" placeholder="Escreva sua dúvida para o Gestor Acadêmico"></textarea></label><button class="primary">Enviar dúvida ${icon("chat")}</button></form></section>` +
+      (messages.length ? messages.map(m => {
+        const { question, examTitle, marked, attempt, history } = doubtContext(m);
+        const context = question ? `<div class="question-context">${meta(question, examTitle)}<p class="question-text">${e(question.statement)}</p>${marked ? "" : `<p>${attempt ? "Questão deixada em branco." : history?.length ? "Marcações em tentativas anteriores (dúvida sem vínculo exato)." : "Resposta da tentativa indisponível."}</p>`}<div class="options">${question.options.map((option, index) => { const letter = C.letters[index]; return `<div class="option ${question.correct === letter ? "correct" : marked === letter ? "wrong" : ""}"><span class="option-letter">${letter}</span><span>${e(option)}${(history || []).filter(item => item.marked === letter).map(item => `<strong class="option-annotation">Marcada em ${date(item.ended)}</strong>`).join("")}${question.correct === letter ? '<strong class="option-annotation">Gabarito</strong>' : ""}${marked === letter ? '<strong class="option-annotation">Minha resposta</strong>' : ""}</span></div>`; }).join("")}</div></div>` : "";
+        return `<section class="card spaced"><div class="section-head"><div><p class="overline">DÚVIDA ENVIADA</p><h2>${e(question?.title || question?.theme || "Dúvida geral")}</h2></div>${m.replies?.length ? '<span class="status-pill published">Respondida</span>' : '<span class="status-pill draft">Aguardando resposta</span>'}</div>${context}<p class="question-text">${e(m.text)}</p>${replies(m)}</section>`;
+      }).join("") : "");
   }
   function missing() {
     return (
       head(
         "NAVEGAÇÃO",
         "Não encontramos esse conteúdo.",
-        "O item pode ter sido arquivado ou removido deste navegador.",
+        "O item pode ter sido arquivado ou removido da plataforma.",
       ) + link("inicio", "Voltar ao início", "primary", "arrow")
     );
   }
   function render() {
     const route = location.hash.slice(1).split("?")[0] || "inicio",
       [name, id] = route.split("/");
+    const management = ["duvidas", "provas", "gestor", "admin", "catalogo", "editar-questao", "editar-material"];
+    const common = ["conta", "acesso"];
+    if (!account() && !["entrar", "cadastro"].includes(name)) {
+      location.replace("#entrar");
+      return;
+    }
+    if (!isManager() && management.includes(name) && name !== "duvidas") {
+      location.replace(account() ? "#inicio" : "#entrar");
+      return;
+    }
+    if (isManager() && !management.includes(name) && !common.includes(name)) {
+      location.replace("#gestor");
+      return;
+    }
+    if (account() && ["entrar", "cadastro"].includes(name)) {
+      location.replace("#inicio");
+      return;
+    }
     const pages = {
       inicio: home,
       banco: bank,
       questao: () => practice(id),
+      provas: examEditor,
       simulado: setup,
       tentativa: running,
       resultado: () => result(id),
       desempenho: performance,
+      gestor: () => managerPanel(id),
       materiais: materials,
       entrar: () => auth(false),
       cadastro: () => auth(true),
@@ -680,27 +841,29 @@
       "editar-questao": () => questionEditor(id),
       "editar-material": () => materialEditor(id),
       discussao: () => discussion(id),
-      moderacao: moderation,
+      duvidas: () => isManager() ? studentQuestions() : studentDoubts(),
     };
     const labels = {
       inicio: "Visão geral",
       banco: "Banco de questões",
       questao: "Prática individual",
+      provas: "Gestão de simulados",
       simulado: "Simulados",
       tentativa: "Simulado em andamento",
       resultado: "Correção comentada",
       desempenho: "Meu desempenho",
+      gestor: "Gestor Acadêmico",
       materiais: "Materiais de estudo",
       entrar: "Entrar",
       cadastro: "Criar conta",
       conta: "Conta e privacidade",
       acesso: "Conta e privacidade",
-      admin: "Curadoria",
-      catalogo: "Curadoria",
+      admin: "Banco de questões",
+      catalogo: "Banco de questões",
       "editar-questao": "Editar questão",
       "editar-material": id ? "Editar material" : "Novo material",
       discussao: "Discussão",
-      moderacao: "Moderação",
+      duvidas: isManager() ? "Dúvidas dos alunos" : "Minhas dúvidas",
     };
     document.body.classList.toggle(
       "auth-mode",
@@ -708,35 +871,57 @@
     );
     main.innerHTML =
       (storageError
-        ? '<div class="notice warning">O armazenamento local não pôde ser usado normalmente. Confira seus dados na tela de conta e mantenha a página aberta.</div>'
+        ? '<div class="notice warning">O armazenamento não pôde ser usado normalmente. Confira seus dados na tela de conta e mantenha a página aberta.</div>'
         : "") + (pages[name] || missing)();
     main.dataset.route = route;
+
+    noveltyCount(route, true);
+    if (name === "duvidas" && account()) {
+      state.messages.forEach((message) => {
+        const hasUpdate = isManager() ? !(message.replies || []).length : message.owner === userId && (message.replies || []).length;
+        if (hasUpdate) {
+          message.seenBy ??= [];
+          if (!message.seenBy.includes(userId)) message.seenBy.push(userId);
+        }
+      });
+      save();
+    }
+    if (name === "materiais") refreshMaterials();
     const navigation = [
       ["inicio", "Visão geral", "home"],
       ["banco", "Banco de questões", "book"],
       ["simulado", "Simulados", "clock"],
       ["desempenho", "Meu desempenho", "chart"],
       ["materiais", "Materiais de estudo", "file"],
+      ["duvidas", "Dúvidas", "chat"],
+      ["conta", "Minha conta", "user"],
     ];
     const adminNavigation = [
-      ["admin/questoes", "Curadoria de conteúdo", "grid"],
-      ["moderacao", "Moderação", "shield"],
+      ["gestor", "Painel acadêmico", "chart"],
+      ["provas", "Gestão de simulados", "clock"],
+      ["admin/questoes", "Banco de questões", "grid"],
+      ["admin/materiais", "Materiais de estudo", "file"],
+      ["duvidas", "Dúvidas dos alunos", "chat"],
+      ["conta", "Minha conta", "user"],
     ];
     function navHtml(items) {
       return items
         .map(
           ([r, t, i]) =>
-            `<a href="#${r}" class="${route === r || (["questao"].includes(name) && r === "banco") || (["editar-questao", "editar-material"].includes(name) && r.startsWith("admin")) ? "active" : ""}">${icon(i)}${t}</a>`,
+            `<a href="#${r}" class="${route === r || (name === "gestor" && r === name) || (name === "admin" && route === r) || (["questao"].includes(name) && r === "banco") || (name === "editar-questao" && r === "admin/questoes") || (name === "editar-material" && r === "admin/materiais") ? "active" : ""}">${icon(i)}<span>${t}</span>${badge(r) ? `<strong class="nav-badge" aria-label="${badge(r)} novidade(s)">${badge(r)}</strong>` : ""}</a>`,
         )
         .join("");
     }
-    document.querySelector("#nav").innerHTML = navHtml(navigation);
-    document.querySelector("#admin-nav").innerHTML = navHtml(adminNavigation);
+    document.body.classList.toggle("manager-mode", isManager());
+    document.querySelector(".brand").href = isManager() ? "#gestor" : "#inicio";
+    document.querySelector("#nav").innerHTML = navHtml(isManager() ? adminNavigation : navigation);
+    document.querySelector(".sidebar-label").textContent = isManager() ? "GESTÃO ACADÊMICA" : "APRENDA NO SEU RITMO";
+    document.querySelector(".breadcrumb > span:nth-child(2)").textContent = isManager() ? "Gestão acadêmica" : "Espaço de estudo";
     document.querySelector("#breadcrumb").textContent =
       labels[name] || "Espaço de estudo";
     const a = account();
     document.querySelector("#profile-action").innerHTML =
-      `<a href="#${a ? "conta" : "entrar"}" class="profile"><span class="avatar">${a ? e(initials(a.name)) : icon("user")}</span><span class="profile-meta">${a ? e(a.name.split(" ")[0]) : "Entrar no meu espaço"}<small>${a ? "Conta local" : "Visitante · Exploração livre"}</small></span>${icon("chevron")}</a>`;
+      `<a href="#${a ? "conta" : "entrar"}" class="profile"><span class="avatar">${a ? e(initials(a.name)) : icon("user")}</span><span class="profile-meta">${a ? e(a.name.split(" ")[0]) : "Entrar no meu espaço"}<small>${a ? (isManager() ? "Gestor Acadêmico" : "Aluno") : "Acessar conta"}</small></span></a>`;
     document.title = (labels[name] || "Espaço de estudo") + " · ENADE";
     if (route !== lastRoute) {
       main.focus({ preventScroll: true });
@@ -789,43 +974,53 @@
     try {
       if (!crypto.subtle)
         throw Error(
-          "O acesso local requer HTTPS ou localhost. Abra o endereço publicado do protótipo.",
+          "O acesso requer HTTPS ou localhost. Abra o endereço publicado do protótipo.",
         );
       if (signup) {
         const name = String(data.get("name")).trim();
         if (!name) throw Error("Informe seu nome.");
         if (state.accounts.some((a) => a.email === email))
           throw Error(
-            "Este e-mail já foi cadastrado neste navegador. Entre na sua conta.",
+            "Este e-mail já foi cadastrado na plataforma. Entre na sua conta.",
           );
         if (password.length < 8)
           throw Error("Use uma senha com pelo menos 8 caracteres.");
         if (password !== data.get("confirmation"))
           throw Error("A confirmação deve ser igual à senha.");
-        if (!data.has("accept"))
-          throw Error("Confirme que compreendeu o armazenamento local.");
         const salt = Array.from(crypto.getRandomValues(new Uint8Array(16))),
           hash = await derive(password, salt);
-        const a = { id: uuid(), name, email, salt, hash, created: Date.now() };
-        state.accounts.push(a);
-        userId = a.id;
+        const role = data.get("role");
+        if (!["estudante", "gestor"].includes(role))
+          throw Error("Escolha o perfil da sua conta.");
+        const a = { id: uuid(), name, email, role, salt, hash, created: Date.now() };
+        dialog("Confirme seu e-mail", `E-mail de confirmação simulado para <strong>${e(email)}</strong>. Clique em OK para verificar o endereço e liberar seu cadastro.`, "OK", () => {
+          if (location.hash !== "#cadastro" || account()) return;
+          if (state.accounts.some(item => item.email === email)) return formError("Este endereço já está cadastrado.");
+          a.emailVerifiedAt = Date.now();
+          state.accounts.push(a);
+          if (!save()) { state.accounts.pop(); return; }
+          userId = a.id;
+          saveSession();
+          go(isManager() ? "gestor" : "inicio");
+          toast("E-mail confirmado. Cadastro liberado.");
+        });
+        return;
       } else {
         const a = state.accounts.find((a) => a.email === email);
         if (!a || (await derive(password, a.salt)) !== a.hash)
           throw Error(
-            "E-mail ou senha não conferem com uma conta deste navegador.",
+            "E-mail ou senha não conferem com uma conta cadastrada.",
           );
         userId = a.id;
       }
-      curator = false;
       save();
       saveSession();
       form.reset();
-      go("inicio");
+      go(isManager() ? "gestor" : "inicio");
       toast(
         signup
-          ? "Seu espaço local foi criado. Vamos começar?"
-          : "Bem-vindo de volta ao seu espaço.",
+          ? "Seu espaço foi criado. Vamos começar?"
+          : `Bem-vindo de volta, ${e(account()?.name || "")}!`,
       );
     } catch (error) {
       formError(error.message);
@@ -883,7 +1078,7 @@
   }
 
   async function saveMaterial(form, data) {
-    if (!curator || savingMaterial) return;
+    if (!isManager() || savingMaterial) return;
     const prior = state.materials.find((m) => m.id === form.dataset.id);
     if (form.dataset.id && (!prior || (prior.updatedAt || 0) !== Number(form.dataset.revision))) {
       formError("O material foi alterado em outra aba. Abra-o novamente para editar.");
@@ -918,7 +1113,7 @@
         await attachmentRequest("readwrite", (store) => store.put(file, material.attachment.id));
         staged = material.attachment.id;
       }
-      if (!form.isConnected || !curator) return;
+      if (!form.isConnected || !isManager()) return;
 
       const index = prior ? state.materials.indexOf(prior) : state.materials.length;
       state.materials[index] = material;
@@ -930,12 +1125,12 @@
       staged = null;
       if (file && prior?.attachment) await removeAttachment(prior.attachment.id).catch(() => {});
       go("admin/materiais");
-      toast("Material salvo na biblioteca local.");
+      toast("Material salvo na biblioteca.");
     } catch (error) {
       if (form.isConnected)
         formError(error instanceof Error && error.name === "Error"
           ? error.message
-          : "Não foi possível armazenar o arquivo neste navegador.");
+          : "Não foi possível armazenar o arquivo na plataforma.");
     } finally {
       if (staged) {
         await removeAttachment(staged).catch(() => {});
@@ -949,15 +1144,15 @@
     attachmentRequest("readwrite", (store) => store.delete(id));
 
   function confirmMaterialDeletion(id) {
-    if (!curator || savingMaterial) return;
+    if (!isManager() || savingMaterial) return;
     const material = state.materials.find((item) => item.id === id);
     if (!material) return;
     dialog(
       "Excluir material de estudo?",
-      "O item sairá do catálogo e, se houver anexo, o arquivo será removido deste navegador.",
+      "O item sairá do catálogo e, se houver anexo, o arquivo será removido.",
       "Excluir material",
       async () => {
-        if (savingMaterial || !curator) return;
+        if (savingMaterial || !isManager()) return;
         const current = state.materials.find((item) => item.id === id);
         if (!current || (current.updatedAt || 0) !== (material.updatedAt || 0)) {
           render();
@@ -994,19 +1189,22 @@
   async function downloadMaterial(id) {
     const material = state.materials.find((m) => m.id === id && m.status === "published");
     if (!material?.attachment) return;
+    return downloadAttachment(material.attachment);
+  }
+  async function downloadAttachment(attachment) {
     try {
-      const file = await attachmentRequest("readonly", (store) => store.get(material.attachment.id));
+      const file = await attachmentRequest("readonly", (store) => store.get(attachment.id));
       if (!(file instanceof Blob)) throw Error("Anexo indisponível.");
-      const url = URL.createObjectURL(new Blob([file], { type: material.attachment.type }));
+      const url = URL.createObjectURL(new Blob([file], { type: attachment.type }));
       const anchor = document.createElement("a");
       anchor.href = url;
-      anchor.download = material.attachment.name;
+      anchor.download = attachment.name;
       document.body.append(anchor);
       anchor.click();
       anchor.remove();
       setTimeout(() => URL.revokeObjectURL(url), 30000);
     } catch {
-      toast("Não foi possível abrir o anexo neste navegador.");
+      toast("Não foi possível abrir o anexo na plataforma.");
     }
   }
   main.addEventListener("submit", (event) => {
@@ -1019,7 +1217,62 @@
     });
   });
   async function submitForm(form, data) {
-    if (!form.isConnected) return;
+    if (!form.isConnected || (!account() && form.id !== "auth-form")) return;
+    if (form.id === "manual-setup" && isManager()) {
+      if (!form.reportValidity()) return;
+      const minutes = Number(data.get("minutes"));
+      const quantity = Number(data.get("quantity"));
+      form.id = "publish-exam";
+      form.innerHTML = `<p class="full">${minutes} min · ${quantity} ${quantity === 1 ? "questão" : "questões"}</p>
+        <input type="hidden" name="minutes" value="${minutes}">
+        <label class="full">Título do simulado<input name="title" required maxlength="150"></label>
+        <div id="manual-list" class="full">${Array.from({ length: quantity }, (_, i) => manualFields(i + 1)).join("")}</div>
+        <p id="form-error" role="alert"></p><div class="form-actions full">${link("provas","Cancelar","secondary")}<button class="primary">Publicar simulado</button></div>`;
+      form.elements.title.focus();
+      return;
+    }
+    if (form.id === "publish-exam") {
+      if (!isManager()) return;
+      const title = String(data.get("title")).trim(), minutes = Number(data.get("minutes"));
+      const ids = data.getAll("question");
+      const examPdf = data.get("examPdf"), answerPdf = data.get("answerPdf");
+      const questions = published().filter(q => ids.includes(q.id));
+      if (questions.length !== ids.length) return formError("Uma questão deixou de estar publicada. Revise a seleção.");
+      const editing = state.exams.find(exam => exam.id === form.dataset.editingExam);
+      for (const field of form.querySelectorAll("#manual-list fieldset")) {
+        const value = name => field.querySelector('[name="' + name + '"]').value.trim();
+        const options = Array.from(field.querySelectorAll('[name="option"]'), input => input.value.trim());
+        if (!value("statement") || !value("theme") || options.includes("") || new Set(options).size !== options.length) return formError("Confira o tema, o enunciado e as alternativas.");
+        if (!value("comment")) return formError("Preencha as observações sobre o gabarito de cada questão.");
+        questions.push({ id: field.dataset.id || uuid(), number: String(questions.length + 1), title: "Questão " + (questions.length + 1), theme: value("theme"), statement: value("statement"), options, correct: value("correct"), course: "Questão autoral", component: "Componente específico", origin: "autoral", reviewed: true, year: new Date().getFullYear(), comment: value("comment"), status: "published" });
+      }
+      if (!title || !Number.isInteger(minutes) || minutes < 1 || minutes > 240) return formError("Confira o título e a duração.");
+      const record = { ...editing, id: editing?.id || uuid(), updatedAt: Date.now(), title, minutes, questions: structuredClone(questions) };
+      if (!editing) record.publishedAt = Date.now();
+      if (!questions.length && (!(examPdf?.size || record.examPdf) || !(answerPdf?.size || record.answerPdf)))
+        return formError("Selecione questões ou anexe os PDFs da prova e do gabarito.");
+      const added = [];
+      try {
+        for (const [key, file] of [["examPdf", examPdf], ["answerPdf", answerPdf]]) {
+          if (!file?.size) continue;
+          if (await file.slice(0, 5).text() !== "%PDF-") throw Error("Selecione um arquivo PDF válido.");
+          const id = uuid();
+          await attachmentRequest("readwrite", store => store.put(file, id));
+          added.push(id);
+          record[key] = { id, name: file.name, type: "application/pdf" };
+        }
+        const previous = state.exams;
+        state.exams = editing ? previous.map(item => item === editing ? record : item) : [...previous, record];
+        if (!save()) { state.exams = previous; throw Error("Não foi possível salvar o simulado."); }
+      } catch (error) {
+        for (const id of added) await attachmentRequest("readwrite", store => store.delete(id));
+        return formError(error.message);
+      }
+      if (location.hash === "#provas/novo") go("provas");
+      render();
+      toast("Simulado publicado.");
+      return;
+    }
     if (form.id === "auth-form") {
       await authSubmit(form, data);
       return;
@@ -1029,7 +1282,13 @@
       return;
     }
     if (form.id === "material-filters") {
-      go("materiais?" + new URLSearchParams(data));
+      const theme = String(data.get("theme") || "").trim();
+      if (!theme) {
+        form.elements.theme.value = "";
+        form.elements.theme.reportValidity();
+        return;
+      }
+      go("materiais?" + new URLSearchParams({ theme }));
       return;
     }
     if (form.id === "practice") {
@@ -1055,6 +1314,10 @@
       return;
     }
     if (form.id === "setup") {
+      if (form.dataset.pendingFilters === "true") {
+        form.querySelector("#apply-setup").focus();
+        return;
+      }
       if (active()) {
         go("tentativa");
         return;
@@ -1082,7 +1345,7 @@
       return;
     }
     if (form.id === "question-form") {
-      if (!curator) return;
+      if (!isManager()) return;
       const prior = state.questions.find((q) => q.id === form.dataset.id);
       if (form.dataset.id && (!prior || form.dataset.revision !== (prior.version || 1) + "-" + prior.status)) {
         formError("A questão foi alterada em outra aba. Abra-a novamente para editar.");
@@ -1133,6 +1396,30 @@
       await saveMaterial(form, data);
       return;
     }
+    if (form.classList.contains("reply-form")) {
+      if (!isManager()) return;
+      const message = state.messages.find(m => m.id === form.dataset.id && !m.hidden);
+      if (!message) { render(); toast("Esta mensagem já não está disponível."); return; }
+      const text = String(data.get("text") || "").trim();
+      if (!text || text.length > 2000) { toast("Escreva uma resposta de 1 a 2000 caracteres."); return; }
+      message.replies ??= [];
+      message.replies.push({ owner: userId, author: account().name, created: Date.now(), text });
+      message.seenBy = (message.seenBy || []).filter(id => id !== message.owner);
+      if (!save()) { message.replies.pop(); return; }
+      render();
+      toast("Resposta publicada na discussão.");
+      return;
+    }
+    if (form.id === "student-doubt-form") {
+      if (isManager()) return;
+      const text = String(data.get("text") || "").trim();
+      if (!text || text.length > 2000) { toast("Escreva uma dúvida de 1 a 2000 caracteres."); return; }
+      state.messages.push({ id: uuid(), question: null, owner: userId, author: account()?.name || "Aluno", text, created: Date.now(), hidden: false });
+      if (!save()) { state.messages.pop(); return; }
+      render();
+      toast("Dúvida enviada ao Gestor Acadêmico.");
+      return;
+    }
     if (form.id === "message-form") {
       const text = String(data.get("text")).trim();
       if (!text || text.length > 2000) {
@@ -1142,40 +1429,33 @@
       state.messages.push({
         id: uuid(),
         question: form.dataset.id,
+        attemptId: form.dataset.attempt || null,
+        ...(form.dataset.attempt ? { selectedAnswer: completed().find(a => a.id === form.dataset.attempt)?.answers?.[form.dataset.id] ?? null } : {}),
         owner: userId,
-        author: account()?.name || "Visitante local",
+        author: account()?.name || "Visitante",
         text,
         created: Date.now(),
         hidden: false,
       });
       save();
       render();
-      toast("Mensagem local registrada.");
+      toast("Mensagem registrada.");
       return;
     }
-    if (form.classList.contains("moderate-form")) {
-      if (!curator) return;
-      const r = state.reports.find((r) => r.id === form.dataset.id),
-        justification = String(data.get("justification")).trim();
-      if (!r || !justification) return;
-      r.decision = data.get("decision");
-      r.justification = justification;
-      r.decided = Date.now();
-      r.by = account()?.name || "Curadoria local";
-      if (r.decision === "ocultar") {
-        const m = state.messages.find((m) => m.id === r.message);
-        if (m) m.hidden = true;
-      }
-      save();
-      render();
-      toast("Decisão registrada.");
-    }
   }
+  main.addEventListener("input", (event) => {
+    if (event.target.id === "material-theme") document.querySelector("#material-results").replaceChildren();
+    if (event.target.closest("#filters")) document.querySelector("#bank-results")?.remove();
+  });
   main.addEventListener("change", (event) => {
     if (event.target.matches("#material-form [name=attachment]"))
       event.target.parentElement.querySelector(".attachment-name").textContent =
         event.target.files[0]?.name || "Nenhum arquivo selecionado";
-    if (event.target.closest("#setup")) updateSetup();
+    if (event.target.matches("#setup .filter-grid select")) {
+      const form = event.target.form;
+      form.dataset.pendingFilters = "true";
+      form.querySelector("#setup-filter-status").textContent = "Aplique os filtros para usar esta seleção.";
+    }
     if (
       event.target.closest("#running") &&
       event.target.name === "alternative"
@@ -1222,6 +1502,94 @@
     });
   });
   function handleButton(b) {
+    if (!account() && !b.dataset.password) return;
+    if (b.id === "export-doubts" && isManager()) return exportDoubts();
+    if (b.hasAttribute("data-new-exam") && isManager()) return go("provas/novo");
+    if (b.dataset.examFile) {
+      const exam = state.exams.find(item => item.id === b.dataset.examFile);
+      const attachment = exam?.[b.dataset.part];
+      if (attachment?.id) return downloadAttachment(attachment);
+    }
+    if (b.dataset.finishPdf && !isManager()) {
+      const exam = state.exams.find(item => item.id === b.dataset.finishPdf && !item.questions.length);
+      if (!exam) return;
+      exam.finishedBy = [...new Set([...(exam.finishedBy || []), userId])];
+      if (save()) render();
+      return;
+    }
+    if (b.dataset.deleteExam) {
+      const exam = state.exams.find(item => item.id === b.dataset.deleteExam);
+      if (!exam) return;
+      if (!confirm(`Excluir o simulado “${exam.title}”?`)) return;
+      state.exams = state.exams.filter(item => item.id !== exam.id);
+      save();
+      render();
+      toast("Simulado excluído.");
+      return;
+    }
+    if (b.dataset.editExam) {
+      const exam = state.exams.find(item => item.id === b.dataset.editExam), form = document.querySelector("#publish-exam");
+      if (!exam || !form) return;
+      form.hidden = false;
+      form.elements.title.value = exam.title;
+      form.elements.minutes.value = exam.minutes;
+      form.querySelectorAll('input[name="question"]').forEach(input => { input.checked = exam.questions.some(q => q.id === input.value); });
+      form.querySelector("#manual-list")?.remove();
+      const authored = exam.questions.filter(q => q.origin === "autoral");
+      if (authored.length) {
+        const list = document.createElement("div");
+        list.id = "manual-list";
+        list.className = "full";
+        list.innerHTML = authored.map((_, i) => manualFields(i + 1)).join("");
+        authored.forEach((q, i) => {
+          const field = list.children[i];
+          field.dataset.id = q.id;
+          for (const name of ["theme", "statement", "correct", "comment"]) field.querySelector('[name="' + name + '"]').value = q[name];
+          field.querySelectorAll('[name="option"]').forEach((input, j) => { input.value = q.options[j]; });
+        });
+        form.querySelector("#form-error").before(list);
+      }
+      form.querySelector("button.primary").textContent = "Salvar alterações";
+      form.dataset.editingExam = exam.id;
+      form.querySelector('input[name="title"]').focus();
+      return;
+    }
+    if (b.dataset.exam) {
+      if (isManager()) return;
+      if (active()) return go("tentativa");
+      const exam = state.exams.find(item => item.id === b.dataset.exam);
+      if (!exam) return render();
+      if (exam.questions.some(q => q.status !== "published" || C.validateQuestion(q).length)) {
+        toast("Este simulado precisa ser revisado pelo gestor antes de ser iniciado.");
+        return;
+      }
+      const attempt = C.createAttempt(exam.questions, exam.questions.length, exam.minutes, "simulado", Date.now(), uuid());
+      Object.assign(attempt, { owner: userId, examId: exam.id, title: exam.title });
+      state.attempts.push(attempt);
+      if (!save()) { state.attempts.pop(); return; }
+      index = 0;
+      go("tentativa");
+      return;
+    }
+    if (b.id === "clear-material-theme") {
+      go("materiais");
+      return;
+    }
+    if (b.id === "apply-setup") {
+      updateSetup();
+      b.form.querySelector("#setup-filter-status").textContent =
+        b.form.elements.quantity.max === "0" ? "Nenhuma questão corresponde aos filtros." : "Filtros aplicados.";
+      return;
+    }
+    if (b.id === "clear-setup") {
+      for (const select of b.form.querySelectorAll(".filter-grid select")) select.value = "";
+      updateSetup();
+      return;
+    }
+    if (b.id === "clear-bank") {
+      go("banco");
+      return;
+    }
     if (b.dataset.deleteMaterial) {
       confirmMaterialDeletion(b.dataset.deleteMaterial);
       return;
@@ -1263,55 +1631,34 @@
         );
       return;
     }
-    if (b.id === "curator-mode") {
-      if (curator) {
-        curator = false;
-        saveSession();
-        go("inicio");
-        return;
-      }
-      dialog(
-        "Avaliar a curadoria?",
-        "Você poderá cadastrar, editar, arquivar e excluir materiais neste navegador. Este modo serve para avaliar a interface e não representa uma autorização administrativa de um serviço real.",
-        "Entrar na curadoria",
-        () => {
-          curator = true;
-          saveSession();
-          go("admin/questoes");
-        },
-      );
-      return;
-    }
     if (b.id === "logout") {
       const a = active();
       dialog(
-        "Sair da conta local?",
+        "Sair da conta?",
         a
           ? "Seu simulado continua contando o prazo. Entre novamente nesta conta para retomá-lo."
-          : "O histórico continuará guardado neste navegador para seu próximo acesso.",
+          : "O histórico continuará guardado na plataforma para seu próximo acesso.",
         "Sair da conta",
         () => {
           userId = "guest";
-          curator = false;
           saveSession();
-          go("inicio");
-          toast("Você saiu da conta local.");
+          go("entrar");
+          toast("Você saiu da conta.");
         },
       );
       return;
     }
-    if (b.id === "erase") {
+    if (b.id === "erase" && isManager()) {
       if (savingMaterial) return;
       dialog(
-        "Apagar os dados deste navegador?",
-        "Esta ação remove todas as contas, respostas, mensagens e conteúdos cadastrados localmente. A seleção original de questões e materiais será restaurada.",
+        "Apagar dados?",
+        "Esta ação remove todas as contas, respostas, mensagens e conteúdos cadastrados. A seleção original de questões e materiais será restaurada.",
         "Apagar dados",
         async () => {
-          if (savingMaterial) return;
+          if (savingMaterial || !isManager()) return;
           savingMaterial = true;
           state = fresh();
           userId = "guest";
-          curator = false;
           storageError = false;
           try {
             localStorage.removeItem(key);
@@ -1324,7 +1671,7 @@
           } finally {
             savingMaterial = false;
           }
-          go("inicio");
+          go("entrar");
           toast(storageError ? "Não foi possível apagar todos os dados. Tente novamente." : "Dados locais apagados. A seleção original foi restaurada.");
         },
         true,
@@ -1334,8 +1681,8 @@
     if (b.id === "delete-account") {
       const id = userId;
       dialog(
-        "Excluir esta conta local?",
-        "A conta e seu histórico serão removidos deste navegador. As mensagens serão removidas junto com as sinalizações correspondentes.",
+        "Excluir conta?",
+        "A conta e seu histórico serão removidos. As mensagens serão removidas junto com as sinalizações correspondentes.",
         "Excluir conta",
         () => {
           const messages = state.messages
@@ -1344,21 +1691,23 @@
           state.accounts = state.accounts.filter((a) => a.id !== id);
           state.attempts = state.attempts.filter((a) => a.owner !== id);
           state.messages = state.messages.filter((m) => m.owner !== id);
+          for (const message of state.messages) {
+            if (message.replies) message.replies = message.replies.filter(r => r.owner !== id);
+          }
           state.reports = state.reports.filter(
             (r) => !messages.includes(r.message),
           );
           userId = "guest";
-          curator = false;
           save();
           saveSession();
-          go("inicio");
-          toast("Conta local excluída.");
+          go("entrar");
+          toast("Conta excluída.");
         },
         true,
       );
       return;
     }
-    if (b.dataset.archive && curator) {
+    if (b.dataset.archive && isManager()) {
       if (b.dataset.kind === "material" && savingMaterial) return;
       const isMaterial = b.dataset.kind === "material";
       const list = isMaterial ? state.materials : state.questions,
@@ -1371,7 +1720,7 @@
           : "A questão sai das novas consultas e tentativas. Resultados anteriores serão preservados.",
         "Arquivar",
         () => {
-          if (!curator) return;
+          if (!isManager()) return;
           const current = (isMaterial ? state.materials : state.questions).find((record) => record.id === item.id);
           if (!current) {
             render();
@@ -1394,35 +1743,6 @@
         },
       );
       return;
-    }
-    if (b.dataset.report) {
-      const d = document.querySelector("#dialog");
-      document.querySelector("#dialog-body").innerHTML =
-        `<div class="dialog-symbol">${icon("shield")}</div><h2 id="dialog-title">Sinalizar mensagem</h2><p>Descreva o motivo para que a curadoria local possa avaliar.</p><form id="report-form"><label>Motivo<textarea name="reason" required maxlength="500"></textarea></label><div class="actions"><button type="button" class="secondary" id="cancel-report">Cancelar</button><button class="primary">Registrar sinalização</button></div></form>`;
-      document.querySelector("#cancel-report").onclick = () => d.close();
-      document.querySelector("#report-form").onsubmit = (ev) => {
-        ev.preventDefault();
-        const reason = new FormData(ev.target).get("reason").trim();
-        if (!reason) return;
-        void withState(() => {
-          if (!state.messages.some((message) => message.id === b.dataset.report)) {
-            d.close();
-            toast("A mensagem já não está disponível.");
-            return;
-          }
-          state.reports.push({
-            id: uuid(),
-            message: b.dataset.report,
-            reason,
-            created: Date.now(),
-            decision: null,
-          });
-          save();
-          d.close();
-          toast("Sinalização registrada para análise local.");
-        });
-      };
-      d.showModal();
     }
   }
   function tick() {
@@ -1451,9 +1771,21 @@
   });
   window.addEventListener("hashchange", () => void withState(render));
   window.addEventListener("storage", (event) => {
+    if (event.key?.startsWith("enade.read." + userId + ".")) { refreshBadges(); return; }
     if (event.key !== key && event.key !== null) return;
     void withState(() => {
-      if (!main.querySelector("form") && !document.querySelector("dialog").open) render();
+      refreshBadges();
+      if ((!account() && !["entrar", "cadastro"].includes(main.dataset.route)) ||
+          (document.body.classList.contains("manager-mode") && !isManager())) {
+        document.querySelector("dialog[open]")?.close();
+        render();
+        return;
+      }
+      if (main.dataset.route === "materiais") refreshMaterials();
+      else if ((main.dataset.route === "duvidas" || main.dataset.route.startsWith("discussao/")) &&
+        !Array.from(main.querySelectorAll("textarea")).some(input => input.value || input === document.activeElement) &&
+        !document.querySelector("dialog").open) render();
+      else if (!main.querySelector("form") && !document.querySelector("dialog").open) render();
     });
   });
   document.addEventListener("visibilitychange", tick);

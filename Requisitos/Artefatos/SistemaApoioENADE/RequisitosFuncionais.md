@@ -14,11 +14,11 @@ Permitir cadastro com nome, e-mail e senha, entrada e saída de sessão. Atribui
 
 ## RF-02 — Consultar banco de questões
 
-Listar questões publicadas, buscar por título, enunciado, tema, curso ou número e combinar os filtros de ano, curso, componente e tema.
+Listar as questões publicadas ao aplicar os filtros de ano, curso e tema.
 
 **Origem** NEC-01 · **Casos de uso** UC-02 · **Regras** RN-02, RN-03 · **Prioridade** Alta
 
-**Aceitação** A busca por título funciona em conjunto com os filtros. Sem correspondências, mostrar estado vazio e permitir limpar os filtros.
+**Aceitação** A lista aparece apenas ao aplicar os filtros. Sem correspondências, mostrar estado vazio e permitir limpar os filtros.
 
 ## RF-03 — Responder questões em prática
 

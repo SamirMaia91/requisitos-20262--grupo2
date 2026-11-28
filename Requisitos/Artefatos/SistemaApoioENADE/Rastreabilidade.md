@@ -13,7 +13,7 @@
 | RF-07 | NEC-03 | UC-06 | RN-07, RN-08 | PB-07 | [Meu desempenho](Prototipos/index.html#desempenho) |
 | RF-08 | NEC-04 | UC-07 | RN-09 | PB-08 | [Discussão por questão, a partir da prática](Prototipos/index.html#questao/inep-ads-2021-09) |
 | RF-09 | NEC-07, NEC-08 | UC-08, UC-10, UC-12, UC-13 | RN-01, RN-02, RN-03, RN-10 | PB-09 | [Curadoria de Questões](Prototipos/index.html#admin/questoes) · [Materiais](Prototipos/index.html#admin/materiais) · [Novo material](Prototipos/index.html#editar-material) |
-| RF-10 | NEC-04 | UC-09 | RN-01, RN-09 | PB-10 | [Moderação](Prototipos/index.html#moderacao) |
+| RF-10 | NEC-04 | UC-09 | RN-01, RN-09 | PB-10 | Moderação retirada do protótipo. O acompanhamento das perguntas ocorre em [Dúvidas dos alunos](Prototipos/index.html#duvidas). |
 | RF-11 | NEC-07 | UC-11 | RN-02, RN-10 | PB-11 | [Materiais de estudo](Prototipos/index.html#materiais) |
 | RF-12 | NEC-05 | UC-01 | RN-11 | PB-12 | [Conta e privacidade](Prototipos/index.html#conta) |
 

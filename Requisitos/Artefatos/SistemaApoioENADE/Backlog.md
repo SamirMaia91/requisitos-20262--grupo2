@@ -7,7 +7,7 @@ A ordem considera o núcleo de estudo, a integridade dos resultados e os recurso
 | Item | Prioridade | Funcionalidade | RF / Casos de uso | Aceitação |
 | --- | --- | --- | --- | --- |
 | PB-01 | Alta | Cadastrar e autenticar usuários | RF-01 / UC-01 | Cadastro válido cria conta sem privilégio administrativo; acesso inválido não abre sessão; saída invalida a sessão. |
-| PB-02 | Alta | Consultar banco de questões | RF-02 / UC-02 | A busca por título funciona em conjunto com os filtros. Sem correspondências, mostrar estado vazio e permitir limpar os filtros. |
+| PB-02 | Alta | Consultar banco de questões | RF-02 / UC-02 | A lista aparece apenas ao aplicar os filtros. Sem correspondências, mostrar estado vazio e permitir limpar os filtros. |
 | PB-03 | Alta | Responder questões em prática | RF-03 / UC-03 | Envio sem alternativa é impedido; uma resposta enviada mantém vínculo com usuário, questão e versão do gabarito. |
 | PB-04 | Alta | Configurar e iniciar simulado | RF-04 / UC-04 | Impedir início com quantidade superior às questões elegíveis ou sem questões; registrar início e prazo de encerramento. |
 | PB-05 | Alta | Executar e encerrar simulado | RF-05 / UC-04 | Encerramento único preserva respostas até o prazo; reenvio não cria outro resultado; tentativa encerrada não permite alteração. |

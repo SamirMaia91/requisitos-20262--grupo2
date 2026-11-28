@@ -32,7 +32,7 @@ As necessidades descrevem os resultados esperados pelos perfis do projeto. As fo
 
 | ID | Necessidade | Fonte |
 | --- | --- | --- |
-| NEC-01 | Encontrar questões por edição, curso, componente e tema | FON-01, FON-05 |
+| NEC-01 | Encontrar questões por edição, curso e tema | FON-01, FON-05 |
 | NEC-02 | Praticar com tempo definido e encerramento previsível | FON-01 |
 | NEC-03 | Compreender respostas e acompanhar desempenho por tema | FON-01 |
 | NEC-04 | Discutir dúvidas por questão com organização e moderação | FON-01 |
@@ -48,7 +48,7 @@ As necessidades descrevem os resultados esperados pelos perfis do projeto. As fo
 | Módulo | Funcionalidade | Necessidade | Requisitos | Casos de uso |
 | --- | --- | --- | --- | --- |
 | Acesso e conta | Criar conta, entrar, sair e gerenciar os próprios dados. | NEC-05 | RF-01, RF-12 | UC-01 |
-| Banco de questões | Buscar por título ou termo e combinar os filtros de ano, curso, componente e tema. | NEC-01 | RF-02 | UC-02 |
+| Banco de questões | Consultar questões com os filtros de ano, curso e tema. | NEC-01 | RF-02 | UC-02 |
 | Prática individual | Responder uma questão e enviar a alternativa para correção. | NEC-02 | RF-03 | UC-03 |
 | Simulados | Configurar filtros, quantidade e duração. Responder até a confirmação ou o vencimento do prazo. | NEC-02 | RF-04, RF-05 | UC-04 |
 | Correção comentada | Consultar a alternativa correta, o comentário e a referência após concluir. | NEC-03 | RF-06 | UC-05 |
@@ -64,7 +64,7 @@ As necessidades descrevem os resultados esperados pelos perfis do projeto. As fo
 | Gestão de conteúdos | Gerenciar questões, cadastrar arquivos de estudo e atualizar, arquivar ou excluir materiais. | NEC-07, NEC-08 | RF-09 | UC-08, UC-10, UC-12, UC-13 |
 | Moderação de discussões | Analisar denúncias e registrar decisão e justificativa. | NEC-04 | RF-10 | UC-09 |
 
-O perfil administrativo é concedido por pessoa autorizada no produto. O protótipo demonstra essas ações no modo **Avaliar curadoria**.
+O perfil administrativo é concedido por pessoa autorizada no produto. No protótipo, o **Gestor Acadêmico** exerce as funções do ator Administrador e acompanha a participação e o aproveitamento por tema das contas de alunos neste navegador.
 
 **Exemplo de rastreabilidade** · Encontrar materiais por tema (NEC-07) → Gestão de conteúdos (RF-09) → Cadastrar material de estudo (UC-10) → Novo material. O estudante usa Consultar materiais de estudo (UC-11, RF-11) na tela Materiais de estudo.
 
@@ -111,13 +111,13 @@ O repositório contém um protótipo navegável de alta fidelidade (versão 3.1,
 | Área demonstrada | O que é possível avaliar no protótipo | Limite atual da demonstração |
 | --- | --- | --- |
 | Acesso e conta (UC-01) | Cadastro, confirmação de senha, login, saída e separação do histórico por conta. | Contas e sessões são locais ao navegador; não há servidor de identidade, recuperação por e-mail ou autorização institucional. |
-| Banco de questões (UC-02) | Busca por título e quatro filtros combináveis. | A seleção reúne oito questões adaptadas de dois cursos e dois anos, com Formação Geral e Componente Específico. |
+| Banco de questões (UC-02) | Três filtros combináveis. A lista aparece ao aplicar os filtros. | A seleção reúne oito questões adaptadas de dois cursos e dois anos, com Formação Geral e Componente Específico. |
 | Prática (UC-03) | Resposta de questão, bloqueio de envio vazio, correção e histórico. | Os registros são locais e não constituem avaliação oficial. |
 | Simulado (UC-04) | Configuração, contagem de questões disponíveis, cronômetro, navegação, retomada e encerramento manual ou automático. | A seleção é determinística e utiliza as primeiras questões filtradas; o relógio é o do dispositivo. |
 | Correção (UC-05) | Acertos, erros, omissões, comentários, fontes e versão da questão respondida. | O gabarito fica acessível no código local; não é um ambiente de prova protegida. |
 | Desempenho (UC-06) | Histórico local, gráfico e tabela por tema. | Não há indicadores de turma nem integração institucional. |
 | Discussão (UC-07) | Publicação de mensagem por questão e sinalização com motivo. | As mensagens ficam no navegador; não há comunicação compartilhada entre estudantes. |
-| Gestão de questões (UC-08) | Cadastro, edição, versionamento, publicação e arquivamento. | Disponível no modo Avaliar curadoria. |
+| Gestão de questões (UC-08) | Cadastro, edição, versionamento, publicação e arquivamento. | Disponível ao Gestor Acadêmico. |
 | Gestão de materiais (UC-10, UC-12, UC-13) | Anexar arquivos, publicar, editar, arquivar e excluir materiais. | Anexos e catálogo persistem no mesmo navegador. |
 | Materiais de estudo (UC-11) | Filtrar por tema, baixar anexos e abrir referências externas. | A biblioteca local reflete o conteúdo do mesmo navegador. |
 | Moderação (UC-09) | Consulta às sinalizações e decisão de manter ou ocultar com justificativa. | A fila é local e não existe equipe de moderação conectada. |

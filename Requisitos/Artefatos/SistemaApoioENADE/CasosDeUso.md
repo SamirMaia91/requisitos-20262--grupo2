@@ -40,8 +40,8 @@ Os fluxos derivam das funcionalidades da [Visão](DocumentoDeVisao.md). Atores d
 ### Fluxo principal
 
 1. Estudante abre o Banco de questões.
-2. Sistema apresenta busca e filtros por ano, curso, componente e tema.
-3. Estudante pesquisa pelo título, enunciado, tema, curso ou número e pode combinar os filtros.
+2. Sistema apresenta os filtros de ano, curso e tema.
+3. Estudante pode combinar os filtros. Ao selecionar Aplicar filtros, inicia a consulta.
 4. Sistema lista as questões publicadas correspondentes e mostra as referências na questão selecionada.
 
 ### Alternativas e exceções
@@ -231,7 +231,7 @@ Os fluxos derivam das funcionalidades da [Visão](DocumentoDeVisao.md). Atores d
 
 **Gatilho** Solicitação do ator.
 
-**Pré-condições** Sessão administrativa válida. No protótipo, ativar Avaliar curadoria.
+**Pré-condições** Sessão administrativa válida. No protótipo, entrar com o perfil Gestor Acadêmico.
 
 ### Fluxo principal
 
@@ -260,8 +260,8 @@ Os fluxos derivam das funcionalidades da [Visão](DocumentoDeVisao.md). Atores d
 ### Fluxo principal
 
 1. Estudante abre Materiais de estudo.
-2. Sistema lista os materiais publicados com título, tema, descrição e origem.
-3. Estudante filtra por tema e seleciona um material.
+2. Sistema apresenta um campo de tema com sugestões extraídas dos materiais publicados.
+3. Estudante digita ou escolhe um tema, aplica o filtro e seleciona um material entre os resultados.
 4. Estudante baixa o anexo ou abre o endereço externo identificado na ficha.
 
 ### Alternativas e exceções

@@ -23,6 +23,7 @@ for (const name of [
   "index.html",
   "styles.css",
   "core.js",
+  "doubts-xlsx.js",
   "app.js",
   "content.js",
   "content.json",

@@ -1,12 +1,16 @@
 # Sistema de Apoio ao ENADE
 
-[![Capa do Sistema de Apoio ao ENADE, com o símbolo do projeto e a interface do protótipo](images/capa-enade.png)](https://enade-grupo2-estudo.netlify.app)
+[![Capa do Sistema de Apoio ao ENADE, com o símbolo do projeto e a interface do protótipo](images/capa-enade.png)](https://enade-grupo2-previa.netlify.app)
 
 Projeto acadêmico de **Requisitos e Modelagem de Sistemas**, curso de Análise e Desenvolvimento de Sistemas, **Universidade de Fortaleza (UNIFOR) — Grupo 2 — 2026.2**.
 
-Uma proposta de plataforma web para organizar questões, realizar simulados cronometrados e acompanhar o estudo com correção comentada. A entrega reúne especificação, modelagem e prototipação; não representa serviço de produção nem plataforma oficial do Inep.
+O **Aluno** pratica questões, revisa o gabarito e envia dúvidas sobre a própria tentativa. O **Gestor Acadêmico** publica simulados e materiais, acompanha o desempenho e responde com o contexto da questão.
 
-**[Abrir o protótipo público — sem instalação](https://enade-grupo2-estudo.netlify.app)**
+**[Abrir o protótipo público — sem instalação](https://enade-grupo2-previa.netlify.app)**
+
+## Pitch final
+
+[Slides em PDF](https://enade-grupo2-previa.netlify.app/pitch/Pitch-ENADE.pdf) · [Apresentação em HTML](https://enade-grupo2-previa.netlify.app/pitch/)
 
 ## Acessos principais
 
@@ -20,10 +24,10 @@ Uma proposta de plataforma web para organizar questões, realizar simulados cron
 
 ## Avaliar o protótipo
 
-1. Em **Banco de questões**, filtre por **Formação Geral**, escolha uma questão e responda.
+1. Cadastre-se como **Aluno**, confirme o aviso de verificação simulada e entre. Em **Banco de questões**, selecione o ano **2021**, clique em **Aplicar filtros**, escolha uma questão e responda.
 2. Na **Correção comentada**, confira o gabarito, o comentário e o link da prova.
-3. Em **Meu desempenho**, veja o registro da tentativa e o resultado por tema.
-4. Para avaliar materiais, abra **Curadoria de conteúdo**, confirme **Avaliar curadoria** e use **Materiais → Novo material**. Publique um arquivo e confira o download em **Materiais de estudo**.
+3. Em **Meu desempenho**, veja as estatísticas do banco de questões, dos simulados concluídos e o resultado por tema.
+4. Entre como **Gestor Acadêmico** para consultar o painel e publicar um arquivo em **Materiais de estudo → Novo material**. Depois, entre como **Aluno** no mesmo navegador e confira o download em **Materiais de estudo**.
 
 Mais detalhes em [Guia do protótipo](Requisitos/Artefatos/SistemaApoioENADE/Prototipos/README.md) e [capturas](Requisitos/Artefatos/SistemaApoioENADE/Prototipos/Wireframes.md).
 

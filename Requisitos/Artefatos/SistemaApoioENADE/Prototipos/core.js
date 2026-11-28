@@ -28,7 +28,7 @@
       errors.push("year");
     if (!["Formação geral", "Componente específico"].includes(q.component))
       errors.push("component");
-    if (!https(q.source) || !https(q.answerSource)) errors.push("source");
+    if (q.origin !== "autoral" && (!https(q.source) || !https(q.answerSource))) errors.push("source");
     if (
       !Array.isArray(q.options) ||
       q.options.length !== 5 ||
@@ -54,9 +54,11 @@
       else if (selected === q.correct) correct++;
       else wrong++;
       const theme =
-        themes[q.theme] || (themes[q.theme] = { correct: 0, total: 0 });
+        themes[q.theme] || (themes[q.theme] = { correct: 0, wrong: 0, blank: 0, total: 0 });
       theme.total++;
       if (selected === q.correct) theme.correct++;
+      else if (selected) theme.wrong++;
+      else theme.blank++;
     }
     const total = attempt.questions.length;
     return {
@@ -150,7 +152,7 @@
     return questions.filter(
       (q) =>
         q.status === "published" &&
-        ["year", "course", "component", "theme"].every(
+        ["year", "course", "theme"].every(
           (k) => !filters[k] || String(q[k]) === String(filters[k]),
         ) &&
         (!query ||

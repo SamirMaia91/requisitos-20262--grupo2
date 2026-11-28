@@ -1,6 +1,6 @@
 /* Gerado por node scripts/build-content.mjs a partir de content.json. */
 window.EnadeSeed = {
-  "version": 4,
+  "version": 7,
   "verifiedAt": "2026-11-06",
   "questions": [
     {
@@ -267,22 +267,6 @@ window.EnadeSeed = {
       "theme": "Referências oficiais",
       "description": "Catálogo oficial do Inep para localizar provas, gabaritos e padrões de resposta por edição.",
       "url": "https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enade/provas-e-gabaritos",
-      "status": "published"
-    },
-    {
-      "id": "inep-2021",
-      "title": "ENADE 2021 · Provas e gabaritos",
-      "theme": "Referências oficiais",
-      "description": "Fontes oficiais da edição 2021, incluindo Análise e Desenvolvimento de Sistemas e Sistemas de Informação.",
-      "url": "https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enade/provas-e-gabaritos/2021",
-      "status": "published"
-    },
-    {
-      "id": "inep-2017",
-      "title": "ENADE 2017 · Provas e gabaritos",
-      "theme": "Referências oficiais",
-      "description": "Provas e gabaritos da edição 2017. Consulte a área de formação e confira a numeração no caderno original.",
-      "url": "https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enade/provas-e-gabaritos/2017",
       "status": "published"
     }
   ]

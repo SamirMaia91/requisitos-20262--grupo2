@@ -12,7 +12,7 @@ O banco oferece questões de Formação Geral e de Componente Específico, com p
 
 ## Demonstração
 
-1. Filtre o banco por **Formação Geral**, abra uma questão e responda.
+1. Selecione o ano **2021** no banco, clique em **Aplicar filtros**, abra uma questão e responda.
 2. Mostre a explicação da resposta, o gabarito oficial e a tentativa em **Meu desempenho**.
 3. Em **Curadoria de conteúdo**, abra **Materiais → Novo material**. Anexe um arquivo próprio ou autorizado e mostre como ele aparece na biblioteca do estudante.
 
