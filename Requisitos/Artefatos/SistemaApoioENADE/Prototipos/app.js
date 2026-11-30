@@ -657,18 +657,25 @@
   }
   function accountPage() {
     const a = account();
-    if (isManager()) {
-      return head("GESTOR ACADÊMICO", "Minha conta", "Perfil de acompanhamento acadêmico.") +
-        `<section class="card reduced"><div class="account-profile"><span class="avatar large">${e(initials(a.name))}</span><div><h2>${e(a.name)}</h2><p>${e(a.email)}</p></div></div><div class="account-row"><span>Perfil</span><strong>Gestor Acadêmico</strong></div><div class="actions spaced account-actions"><button class="secondary account-action" id="logout">${icon("logout")}Sair da conta</button><button class="danger account-action" id="delete-account">${icon("trash")}Excluir conta</button></div></section>${passwordChangeForm()}`;
-    }
-    return (
-      head(
+    const manager = isManager();
+    const heading = manager
+      ? head("GESTOR ACADÊMICO", "Minha conta", "Perfil de acompanhamento acadêmico.")
+      : head(
         "CONTA E PRIVACIDADE",
         "Seu espaço, suas escolhas.",
         "Gerencie sua sessão e entenda como seus dados de estudo são usados neste protótipo.",
-      ) +
-      `<div><section class="card reduced"><div class="account-profile"><span class="avatar large">${a ? e(initials(a.name)) : icon("user")}</span><div><h2>${a ? e(a.name) : "Visitante"}</h2><p>${a ? e(a.email) : "Você está explorando sem uma conta."}</p></div></div><div class="account-row"><span>Perfil</span><strong>${a ? "Aluno" : "Visitante"}</strong></div><div class="account-row"><span>Curso</span><strong>${e(a?.course || "Não informado")}</strong></div><div class="actions spaced account-actions">${a ? `<button class="secondary account-action" id="logout">${icon("logout")}Sair da conta</button><button class="danger account-action" id="delete-account">${icon("trash")}Excluir conta</button>` : link("entrar", "Entrar", "primary", "arrow")}${!a ? link("cadastro", "Criar conta", "secondary") : ""}</div></section>${a ? passwordChangeForm() : ""}</div>`
-    );
+      );
+    return heading + `<section class="card reduced account-details-card" aria-label="Dados da conta">
+      <div class="account-profile"><span class="avatar large">${e(initials(a.name))}</span><div><h2>${e(a.name)}</h2><p>${e(a.email)}</p></div></div>
+      <div class="account-details">
+        <div class="account-row"><span>Perfil</span><strong>${manager ? "Gestor Acadêmico" : "Aluno"}</strong></div>
+        ${manager ? "" : `<div class="account-row"><span>Curso</span><strong>${e(a.course || "Não informado")}</strong></div>`}
+      </div>
+      <div class="actions spaced account-actions">
+        <button class="secondary account-action" id="logout">${icon("logout")}Sair da conta</button>
+        <button class="danger account-action" id="delete-account">${icon("trash")}Excluir conta</button>
+      </div>
+    </section>${passwordChangeForm()}`;
   }
   function initials(name) {
     return name
