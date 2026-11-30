@@ -44,4 +44,4 @@ O catálogo mostra apenas materiais publicados. Novos materiais são cadastrados
 
 ## RN-11 — Senha e exclusão da conta
 
-A mudança de senha exige senha atual e confirmação da nova senha. A exclusão da própria conta exige confirmação e encerra sua sessão; o cancelamento mantém os dados. Os efeitos são restritos ao armazenamento do protótipo no navegador. Não existe ação pública de apagar todas as contas.
+A mudança de senha exige senha atual válida e uma nova senha diferente da atual, com confirmação coincidente. Após gravar a nova credencial, o sistema encerra a sessão e exibe o login com um aviso de sucesso e botão OK. A senha anterior deixa de autenticar. Erros de validação ou gravação preservam a senha e a sessão anteriores. Essas regras se aplicam ao Aluno e ao Gestor Acadêmico. A exclusão da própria conta exige confirmação e encerra sua sessão; o cancelamento mantém os dados. Os efeitos são restritos ao armazenamento do protótipo no navegador. Não existe ação pública de apagar todas as contas.

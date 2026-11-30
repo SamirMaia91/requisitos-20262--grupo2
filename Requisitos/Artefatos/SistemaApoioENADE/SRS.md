@@ -40,7 +40,7 @@ O Inep é fonte documental externa, acessada por links. Não há integração co
 - Banco do Gestor Acadêmico separa criação manual e origem identificada; não possui campos de componente ou número original.
 - Criação manual de simulado começa por quantidade de questões e duração, seguida de título e questões.
 - Correção destaca resposta incorreta em vermelho e correta em azul, com comentário. Links da prova e do gabarito são exibidos quando a origem é externa.
-- Minha conta permite mostrar/ocultar senhas, alterar senha, sair e excluir a conta.
+- Minha conta permite mostrar/ocultar senhas, alterar senha, sair e excluir a conta. Nos dois perfis, a nova senha deve ser diferente da atual e coincidir com a confirmação. Após salvar, o sistema encerra a sessão, exibe um aviso de sucesso com OK e apresenta o login para entrar com a nova senha. Falhas de validação ou gravação mantêm a senha e a sessão anteriores.
 - Relatórios de dúvidas e do Painel acadêmico são baixados como Excel (.xlsx). O painel exporta Resumo e Por tema, sem limpar os indicadores.
 
 ### 3.2 Requisitos funcionais

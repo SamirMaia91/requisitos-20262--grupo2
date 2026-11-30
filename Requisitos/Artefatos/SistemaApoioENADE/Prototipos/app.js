@@ -276,15 +276,15 @@
     const authored = q.origin === "autoral";
     return `<aside class="info-stack"><section class="info-card"><p class="overline">SOBRE A QUESTÃO</p><dl class="info-list"><div><dt>Origem</dt><dd>${authored ? "Criada pelo Gestor Acadêmico" : "ENADE " + e(q.year)}</dd></div><div><dt>Tema</dt><dd>${e(q.theme)}</dd></div>${!authored ? `<div><dt>Área</dt><dd>${e(q.course)}</dd></div>${originalNumber(q) ? `<div><dt>Questão original</dt><dd>${e(originalNumber(q))}</dd></div>` : ""}` : ""}<div><dt>Versão</dt><dd>${q.version || 1}</dd></div></dl>${!authored && C.https(q.source) ? external(q.source, "Abrir prova de origem") : ""}${!authored && C.https(q.answerSource) ? external(q.answerSource, "Abrir gabarito de origem") : ""}</section><section class="info-card"><h3>Pratique. Revise. Compreenda.</h3><p class="info-note">A correção aparece depois da resposta ou do encerramento do simulado. Aproveite o comentário para revisar o raciocínio.</p></section></aside>`;
   }
-  function dialog(title, text, confirmLabel, callback, danger = false) {
+  function dialog(title, text, confirmLabel, callback, danger = false, options = {}) {
     const d = document.querySelector("#dialog");
     document.querySelector("#dialog-body").innerHTML =
-      `<div class="dialog-symbol">${icon(danger ? "archive" : "info")}</div><h2 id="dialog-title">${title}</h2><p>${text}</p><div class="actions"><button class="secondary" id="dialog-cancel">Cancelar</button><button class="${danger ? "danger" : "primary"}" id="dialog-ok">${confirmLabel}</button></div>`;
+      `<div class="dialog-symbol">${icon(danger ? "archive" : "info")}</div><h2 id="dialog-title">${title}</h2><p>${text}</p><div class="actions">${options.cancel === false ? "" : '<button class="secondary" id="dialog-cancel">Cancelar</button>'}<button class="${danger ? "danger" : "primary"}" id="dialog-ok">${confirmLabel}</button></div>`;
     const oldFocus = document.activeElement;
-    document.querySelector("#dialog-cancel").onclick = () => {
+    document.querySelector("#dialog-cancel")?.addEventListener("click", () => {
       d.close();
       oldFocus?.focus();
-    };
+    });
     document.querySelector("#dialog-ok").onclick = async (event) => {
       event.currentTarget.disabled = true;
       await withState(callback);
@@ -653,7 +653,7 @@
       <p class="auth-bottom">${signup ? 'Já criou sua conta? <a href="#entrar">Entrar</a>' : 'Ainda não tem conta? <a href="#cadastro">Criar uma conta</a>.'}</p></section></div>`;
   }
   function passwordChangeForm() {
-    return `<section class="card reduced account-password-card"><div class="section-head"><div><p class="overline">SEGURANÇA DA CONTA</p><h2>Criar uma nova senha</h2><p>Atualize a senha usada para entrar nesta conta.</p></div></div><form id="password-form" class="form-grid"><div class="password-field full"><label for="account-current-password">Senha atual<input type="password" id="account-current-password" name="currentPassword" required minlength="8" maxlength="128" autocomplete="current-password"></label><button type="button" class="password-toggle" data-password="account-current-password" aria-controls="account-current-password">${icon("eye")}<span>Mostrar senha</span></button></div><div class="password-field"><label for="account-new-password">Nova senha<input type="password" id="account-new-password" name="newPassword" required minlength="8" maxlength="128" autocomplete="new-password"></label><button type="button" class="password-toggle" data-password="account-new-password" aria-controls="account-new-password">${icon("eye")}<span>Mostrar senha</span></button></div><div class="password-field"><label for="account-password-confirmation">Confirmar nova senha<input type="password" id="account-password-confirmation" name="confirmation" required minlength="8" maxlength="128" autocomplete="new-password"></label><button type="button" class="password-toggle" data-password="account-password-confirmation" aria-controls="account-password-confirmation">${icon("eye")}<span>Mostrar senha</span></button></div><p id="form-error" class="form-error notice error full" role="alert"></p><div class="form-actions full"><button class="primary">Salvar nova senha ${icon("check")}</button></div></form></section>`;
+    return `<section class="card reduced account-password-card"><div class="section-head"><div><p class="overline">SEGURANÇA DA CONTA</p><h2>Criar uma nova senha</h2><p>Escolha uma senha diferente da atual. Após salvar, entre novamente com a nova senha.</p></div></div><form id="password-form" class="form-grid"><div class="password-field full"><label for="account-current-password">Senha atual<input type="password" id="account-current-password" name="currentPassword" required minlength="8" maxlength="128" autocomplete="current-password"></label><button type="button" class="password-toggle" data-password="account-current-password" aria-controls="account-current-password">${icon("eye")}<span>Mostrar senha</span></button></div><div class="password-field"><label for="account-new-password">Nova senha<input type="password" id="account-new-password" name="newPassword" required minlength="8" maxlength="128" autocomplete="new-password"></label><button type="button" class="password-toggle" data-password="account-new-password" aria-controls="account-new-password">${icon("eye")}<span>Mostrar senha</span></button></div><div class="password-field"><label for="account-password-confirmation">Confirmar nova senha<input type="password" id="account-password-confirmation" name="confirmation" required minlength="8" maxlength="128" autocomplete="new-password"></label><button type="button" class="password-toggle" data-password="account-password-confirmation" aria-controls="account-password-confirmation">${icon("eye")}<span>Mostrar senha</span></button></div><p id="form-error" class="form-error notice error full" role="alert"></p><div class="form-actions full"><button class="primary">Salvar nova senha ${icon("check")}</button></div></form></section>`;
   }
   function accountPage() {
     const a = account();
@@ -1389,6 +1389,7 @@
       if ((await derive(current, a.salt)) !== a.hash) return formError("A senha atual não confere.");
       if (next.length < 8 || next.length > 128) return formError("Use uma senha entre 8 e 128 caracteres.");
       if (next !== confirmation) return formError("A confirmação deve ser igual à nova senha.");
+      if (next === current) return formError("A nova senha deve ser diferente da senha atual.");
       const salt = Array.from(crypto.getRandomValues(new Uint8Array(16)));
       const hash = await derive(next, salt);
       const previous = { salt: a.salt, hash: a.hash };
@@ -1399,12 +1400,18 @@
         return formError("Não foi possível salvar a nova senha. Sua senha anterior foi mantida.");
       }
       form.reset();
-      for (const input of form.querySelectorAll("input")) input.type = "password";
-      for (const toggle of form.querySelectorAll(".password-toggle")) {
-        toggle.setAttribute("aria-pressed", "false");
-        toggle.querySelector("span").textContent = "Mostrar senha";
-      }
-      toast("Nova senha salva com sucesso.");
+      userId = "guest";
+      saveSession();
+      go("entrar");
+      render();
+      dialog(
+        "Senha alterada com sucesso!",
+        "Sua senha foi atualizada. Entre novamente com a nova senha para acessar sua conta.",
+        "OK",
+        () => {},
+        false,
+        { cancel: false },
+      );
       return;
     }
     if (form.id === "filters") {

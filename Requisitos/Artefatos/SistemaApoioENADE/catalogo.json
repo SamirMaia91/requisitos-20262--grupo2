@@ -170,7 +170,7 @@
       "UC-01",
       "RN-11",
       "Média",
-      "Os dois perfis possuem as mesmas ações. A nova senha requer confirmação e pode ser exibida ou ocultada. A senha anterior deixa de autenticar após a alteração. Cancelar a exclusão preserva a conta."
+      "Os dois perfis possuem as mesmas ações. A nova senha deve ser diferente da atual, requer confirmação e pode ser exibida ou ocultada. Após salvar, exibir um aviso de sucesso com OK, encerrar a sessão e abrir o login. A senha anterior deixa de autenticar após a alteração. Erros de validação ou gravação mantêm a senha e a sessão anteriores. Cancelar a exclusão preserva a conta."
     ],
     [
       "RF-13",
@@ -247,7 +247,7 @@
     [
       "RN-11",
       "Senha e exclusão da conta",
-      "A mudança de senha exige senha atual e confirmação da nova senha. A exclusão da própria conta exige confirmação e encerra sua sessão; o cancelamento mantém os dados. Os efeitos são restritos ao armazenamento do protótipo no navegador. Não existe ação pública de apagar todas as contas."
+      "A mudança de senha exige senha atual válida e uma nova senha diferente da atual, com confirmação coincidente. Após gravar a nova credencial, o sistema encerra a sessão e exibe o login com um aviso de sucesso e botão OK. A senha anterior deixa de autenticar. Erros de validação ou gravação preservam a senha e a sessão anteriores. Essas regras se aplicam ao Aluno e ao Gestor Acadêmico. A exclusão da própria conta exige confirmação e encerra sua sessão; o cancelamento mantém os dados. Os efeitos são restritos ao armazenamento do protótipo no navegador. Não existe ação pública de apagar todas as contas."
     ]
   ],
   "nfr": [
@@ -333,13 +333,13 @@
         "Após selecionar o perfil, sistema abre seu formulário. Usuário informa nome, e-mail, senha e confirmação. Somente Aluno digita também o curso em texto livre logo abaixo de Seu nome, sem lista de opções.",
         "Sistema valida os dados e apresenta o aviso de confirmação de e-mail simulada.",
         "Usuário confirma com OK; sistema libera a conta e abre a área correspondente.",
-        "Em Minha conta, usuário consulta seus dados, altera a senha mediante a atual, sai ou solicita excluir a conta.",
+        "Em Minha conta, usuário consulta seus dados, altera a senha mediante a atual, sai ou solicita excluir a conta. A nova senha deve ser diferente da atual; ao salvar, sistema encerra a sessão, abre o login e apresenta um aviso de sucesso com OK. Usuário entra novamente com a nova senha.",
         "Em Minha conta do Aluno, sistema exibe Curso logo abaixo de Perfil; o restante das ações é mantido."
       ],
       [
         "Alterar perfil: retornar à escolha inicial e abrir o formulário do novo perfil, sem criar uma conta.",
         "E-mail já cadastrado ou senha inválida: informar erro sem duplicar conta.",
-        "Senha atual incorreta ou nova senha divergente: não alterar a credencial.",
+        "Senha atual incorreta, nova senha igual à atual, confirmação divergente ou falha na gravação: informar o erro e manter a senha e a sessão anteriores, sem exibir sucesso.",
         "Exclusão cancelada: manter conta e sessão. Exclusão confirmada: remover os dados associados à conta e encerrar a sessão."
       ],
       "Conta e sessão refletem a operação confirmada.",

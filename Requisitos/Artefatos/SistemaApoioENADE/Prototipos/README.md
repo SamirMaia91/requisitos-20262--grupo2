@@ -6,6 +6,8 @@
 
 Ao escolher **Criar uma conta**, a primeira etapa apresenta somente as opções **Sou Aluno** e **Sou Gestor Acadêmico**. Após selecionar uma delas, a segunda etapa abre o formulário do perfil escolhido; **Alterar perfil** permite voltar à escolha. Logo abaixo de **Seu nome**, somente o Aluno informa **Curso**, digitando o nome em um campo de texto livre, sem lista de opções. Confirme o aviso de e-mail simulado com OK. O menu e o cabeçalho aparecem após a entrada, conforme o perfil.
 
+Para alterar a senha nos dois perfis, informe a senha atual, uma nova senha diferente e sua confirmação em **Minha conta**. Após salvar, um aviso confirma a alteração, a sessão é encerrada e a tela de login é exibida. Clique em **OK** e entre com a nova senha. Senha atual incorreta, confirmação divergente ou repetição da senha atual não alteram a conta.
+
 Para alternar, use Minha conta → Sair da conta. Os perfis compartilham conteúdo no mesmo navegador e endereço do site. Não há envio de e-mails nem sincronização entre dispositivos. Não existem contas ou resultados pessoais pré-cadastrados.
 
 ## Área do Aluno

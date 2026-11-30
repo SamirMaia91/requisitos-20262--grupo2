@@ -96,7 +96,7 @@ Exibir nome, e-mail e perfil; permitir alterar a senha mediante a senha atual, s
 
 **Origem:** NEC-05 · **Casos de uso:** UC-01 · **Regras:** RN-11 · **Prioridade:** Média
 
-**Aceitação:** Os dois perfis possuem as mesmas ações. A nova senha requer confirmação e pode ser exibida ou ocultada. A senha anterior deixa de autenticar após a alteração. Cancelar a exclusão preserva a conta.
+**Aceitação:** Os dois perfis possuem as mesmas ações. A nova senha deve ser diferente da atual, requer confirmação e pode ser exibida ou ocultada. Após salvar, exibir um aviso de sucesso com OK, encerrar a sessão e abrir o login. A senha anterior deixa de autenticar após a alteração. Erros de validação ou gravação mantêm a senha e a sessão anteriores. Cancelar a exclusão preserva a conta.
 
 ## RF-13 — Criar e gerenciar simulados publicados
 
