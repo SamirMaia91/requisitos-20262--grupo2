@@ -11,7 +11,7 @@ Plataforma acadêmica que reúne banco de questões, simulados, materiais de est
 Mário Gonçalves<br>
 Ana Gabriella<br>
 Samir Figueiredo<br>
-Maria Fabielen
+Maria Fabielen<br>
 
 [![Capa do Espaço de estudo ENADE — clique para abrir o protótipo](images/capa-enade.png)](https://enade-grupo2-previa.netlify.app/)
 
