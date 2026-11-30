@@ -4,7 +4,7 @@
 
 ## Começar
 
-Escolha Criar uma conta e selecione **Aluno** ou **Gestor Acadêmico**. Somente o Aluno informa **Curso**, digitando o nome em um campo de texto livre, sem lista de opções. Confirme o aviso de e-mail simulado com OK. O menu e o cabeçalho aparecem após a entrada, conforme o perfil.
+Escolha Criar uma conta e selecione **Aluno** ou **Gestor Acadêmico**. Logo abaixo de **Seu nome**, somente o Aluno informa **Curso**, digitando o nome em um campo de texto livre, sem lista de opções. Confirme o aviso de e-mail simulado com OK. O menu e o cabeçalho aparecem após a entrada, conforme o perfil.
 
 Para alternar, use Minha conta → Sair da conta. Os perfis compartilham conteúdo no mesmo navegador e endereço do site. Não há envio de e-mails nem sincronização entre dispositivos. Não existem contas ou resultados pessoais pré-cadastrados.
 

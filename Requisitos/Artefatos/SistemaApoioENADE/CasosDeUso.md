@@ -12,7 +12,7 @@ Os perfis do sistema são **Aluno** e **Gestor Acadêmico**.
 
 ### Fluxo principal
 
-1. Usuário seleciona seu perfil e informa nome, e-mail, senha e confirmação. Ao selecionar Aluno, digita também o nome do curso em um campo de texto livre, sem lista de opções.
+1. Usuário seleciona seu perfil e informa nome, e-mail, senha e confirmação. Ao selecionar Aluno, digita também o nome do curso em um campo de texto livre logo abaixo de Seu nome, sem lista de opções.
 2. Sistema valida os dados e apresenta o aviso de confirmação de e-mail simulada.
 3. Usuário confirma com OK; sistema libera a conta e abre a área correspondente.
 4. Em Minha conta, usuário consulta seus dados, altera a senha mediante a atual, sai ou solicita excluir a conta.
