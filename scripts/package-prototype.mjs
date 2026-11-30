@@ -39,6 +39,10 @@ for (const name of [
 await fs.cp(path.join(root, "Pitch"), path.join(destination, "pitch"), {
   recursive: true,
 });
+await fs.copyFile(
+  path.join(destination, "pitch/pitch.html"),
+  path.join(destination, "pitch/index.html"),
+);
 const pitchFavicon = path.join(
   destination,
   "Requisitos/Artefatos/SistemaApoioENADE/Prototipos/favicon.svg",
