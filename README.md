@@ -1,20 +1,29 @@
-# Espaço de estudo ENADE
+# Espaço de Estudo ENADE
 
-**Praticar, compreender e acompanhar a aprendizagem.**
+**Praticar, Compreender e Acompanhar a Aprendizagem.**
 
 Plataforma acadêmica que reúne banco de questões, simulados, materiais de estudo e acompanhamento de dúvidas em duas áreas: **Aluno** e **Gestor Acadêmico**. Este repositório reúne a documentação de requisitos, a modelagem UML, o código do protótipo e a apresentação final do projeto.
 
-**UNIFOR · Análise e Desenvolvimento de Sistemas · Requisitos e Modelagem de Sistemas · Grupo 2 · 2026.2**
+**UNIFOR · Requisitos e Modelagem de Sistemas · Grupo 2 · 2026.2**
+
+## Equipe
+
+Mário Gonçalves<br>
+Ana Gabriella<br>
+Samir Figueiredo<br>
+Maria Fabielen
 
 [![Capa do Espaço de estudo ENADE — clique para abrir o protótipo](images/capa-enade.png)](https://enade-grupo2-previa.netlify.app/)
 
-**[Acessar protótipo](https://enade-grupo2-previa.netlify.app/)** · **[Criar uma conta](https://enade-grupo2-previa.netlify.app/#cadastro)** · **[Guia de uso](Requisitos/Artefatos/SistemaApoioENADE/Prototipos/README.md)**
+## Apresentação do Protótipo
 
-## Pitch final
+**[Acessar protótipo](https://enade-grupo2-previa.netlify.app/)** · **[Guia de uso](Requisitos/Artefatos/SistemaApoioENADE/Prototipos/README.md)**
+
+## Pitch Final
 
 **[Apresentação HTML](https://enade-grupo2-previa.netlify.app/pitch/)** · **[Apresentação em PDF](https://enade-grupo2-previa.netlify.app/pitch/Pitch-ENADE.pdf)**
 
-## Documentação do projeto
+## Documentação do Projeto
 
 Os artefatos conectam as necessidades do projeto aos requisitos, às regras de negócio e aos fluxos demonstrados na interface.
 
@@ -31,7 +40,7 @@ Os artefatos conectam as necessidades do projeto aos requisitos, às regras de n
 | [Rastreabilidade](Requisitos/Artefatos/SistemaApoioENADE/Rastreabilidade.md) | Relações entre necessidades, requisitos, regras e telas. |
 | [Guia do protótipo](Requisitos/Artefatos/SistemaApoioENADE/Prototipos/README.md) | Orientações de uso, estrutura técnica e funcionalidades implementadas. |
 
-## Funcionalidades por perfil
+## Funcionalidades por Perfil
 
 O **Aluno** utiliza os recursos de estudo e acompanha sua evolução. O **Gestor Acadêmico** organiza os conteúdos, responde às dúvidas e consulta os indicadores da aprendizagem.
 
@@ -46,7 +55,7 @@ O **Aluno** utiliza os recursos de estudo e acompanha sua evolução. O **Gestor
 
 A navegação inclui **breadcrumb clicável** e indicadores de novidades atualizados após a leitura. Na correção, a alternativa incorreta marcada pelo Aluno aparece em **vermelho**, e o gabarito, em **azul**.
 
-## Cadastro e acesso
+## Cadastro e Acesso
 
 O cadastro ocorre em duas etapas:
 
@@ -61,7 +70,7 @@ Em **Minha conta**, os dois perfis podem definir uma nova senha mediante a senha
 
 Após salvar, o sistema exibe a confirmação **“Senha alterada com sucesso!”**, encerra a sessão e apresenta a tela de login. Ao clicar em **OK**, o usuário pode entrar com a nova senha. Erros de validação ou de gravação preservam a senha e a sessão anteriores.
 
-## Como explorar a demonstração
+## Como Explorar a Demonstração
 
 1. **Crie uma conta de Aluno.** No Banco de questões, aplique um filtro, responda a uma questão e consulte a correção. Use **Discutir** para enviar uma dúvida com o contexto da resposta.
 2. **Acesse uma conta de Gestor Acadêmico.** Consulte **Dúvidas dos alunos**, envie uma resposta e publique uma questão, um material ou um simulado.
@@ -70,13 +79,13 @@ Após salvar, o sistema exibe a confirmação **“Senha alterada com sucesso!�
 
 Para demonstrar a interação entre os perfis, utilize o **mesmo navegador e endereço do site** e alterne as contas por **Minha conta → Sair da conta**.
 
-### Escopo do protótipo
+### Escopo do Protótipo
 
 - **Confirmação de e-mail:** é uma simulação; nenhum e-mail é enviado.
 - **Persistência:** contas, atividades e anexos ficam no navegador, sem sincronização entre dispositivos. A demonstração começa sem contas ou resultados pessoais cadastrados.
 - **Simulados em PDF:** permitem consultar a prova e o gabarito. Não há extração automática das questões nem cálculo de nota para simulados compostos apenas por PDFs.
 
-## Organização do repositório
+## Organização do Repositório
 
 | Local | Finalidade |
 | --- | --- |
@@ -88,9 +97,9 @@ Para demonstrar a interação entre os perfis, utilize o **mesmo navegador e end
 | [scripts](scripts/README.md) | Verificação do projeto e preparação da distribuição. |
 | [images](images/) | Capa e imagens de apoio. |
 
-## Execução e publicação
+## Execução e Publicação
 
-### Abrir a versão local
+### Abrir a Versão Local
 
 Baixe o repositório, mantenha a estrutura de pastas e abra [index.html](Requisitos/Artefatos/SistemaApoioENADE/Prototipos/index.html) no navegador:
 
@@ -100,7 +109,7 @@ Requisitos/Artefatos/SistemaApoioENADE/Prototipos/index.html
 
 A [versão pública em HTTPS](https://enade-grupo2-previa.netlify.app/) é a referência para a demonstração. O protótipo utiliza **HTML, CSS e JavaScript** e pode ser aberto sem executar um servidor da aplicação.
 
-### Verificar e preparar a distribuição
+### Verificar e Preparar a Distribuição
 
 Com **Node.js** disponível, execute na raiz do repositório:
 
@@ -112,12 +121,3 @@ node scripts/build-netlify.mjs
 O primeiro comando verifica referências, vínculos entre os artefatos e regras da lógica do protótipo. O segundo gera **dist/** com o protótipo na raiz e o pitch em **pitch/**. A pasta de distribuição é gerada e não deve ser versionada.
 
 Consulte o [guia de publicação](Requisitos/Artefatos/SistemaApoioENADE/Prototipos/Publicacao.md) para publicar o pacote completo e preservar os acessos ao protótipo, à apresentação HTML e ao PDF.
-
-## Equipe
-
-**UNIFOR · Grupo 2**
-
-Mário Gonçalves<br>
-Ana Gabriella<br>
-Samir Figueiredo<br>
-Maria Fabielen
