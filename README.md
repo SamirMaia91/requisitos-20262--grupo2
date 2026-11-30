@@ -34,7 +34,7 @@ Projeto acadêmico de Requisitos e Modelagem de Sistemas · Análise e Desenvolv
 | Encontrar materiais de estudo por tema. | Publicar, atualizar e arquivar materiais de estudo. |
 | Enviar dúvidas gerais ou vinculadas à questão respondida. | Responder às dúvidas com o contexto da questão e gerar relatório Excel. |
 
-Ambos possuem **Minha conta**, com alteração de senha, saída e exclusão da própria conta. O Aluno informa seu **curso no cadastro** e consulta essa informação abaixo do perfil. As áreas sinalizam novidades e atualizam os indicadores após a leitura.
+Ambos possuem **Minha conta**, com alteração de senha, saída e exclusão da própria conta. O Aluno digita o nome do seu **curso no cadastro**, em um campo de texto livre, e consulta essa informação abaixo do perfil. As áreas sinalizam novidades e atualizam os indicadores após a leitura.
 
 ## Experimente o protótipo
 

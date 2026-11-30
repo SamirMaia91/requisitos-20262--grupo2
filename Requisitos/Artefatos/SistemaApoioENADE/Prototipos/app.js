@@ -625,8 +625,7 @@
         : "<p>Aguardando a primeira atividade concluída.</p>"}</section>`;
   }
   function courseField() {
-    const courses = [...new Set(seed.questions.map(q => q.course).filter(course => course && course !== "Formação Geral"))].sort((a, b) => a.localeCompare(b, "pt-BR"));
-    return `<div id="student-course-field" hidden><label for="student-course">Curso<input id="student-course" name="course" list="course-options" maxlength="150" placeholder="Digite ou selecione seu curso" disabled></label><datalist id="course-options">${courses.map(course => `<option value="${e(course)}"></option>`).join("")}</datalist></div>`;
+    return `<div id="student-course-field" hidden><label for="student-course">Curso<input type="text" id="student-course" name="course" autocomplete="off" maxlength="150" placeholder="Digite o nome do seu curso" disabled></label></div>`;
   }
   function auth(signup = false) {
     const profileField = signup ? `<fieldset class="profile-choice"><legend>Qual é o seu perfil?</legend>
