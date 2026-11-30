@@ -12,14 +12,16 @@ Os perfis do sistema são **Aluno** e **Gestor Acadêmico**.
 
 ### Fluxo principal
 
-1. Usuário seleciona seu perfil e informa nome, e-mail, senha e confirmação. Ao selecionar Aluno, digita também o nome do curso em um campo de texto livre logo abaixo de Seu nome, sem lista de opções.
-2. Sistema valida os dados e apresenta o aviso de confirmação de e-mail simulada.
-3. Usuário confirma com OK; sistema libera a conta e abre a área correspondente.
-4. Em Minha conta, usuário consulta seus dados, altera a senha mediante a atual, sai ou solicita excluir a conta.
-5. Em Minha conta do Aluno, sistema exibe Curso logo abaixo de Perfil; o restante das ações é mantido.
+1. Usuário abre Criar uma conta e visualiza somente a escolha entre Sou Aluno e Sou Gestor Acadêmico.
+2. Após selecionar o perfil, sistema abre seu formulário. Usuário informa nome, e-mail, senha e confirmação. Somente Aluno digita também o curso em texto livre logo abaixo de Seu nome, sem lista de opções.
+3. Sistema valida os dados e apresenta o aviso de confirmação de e-mail simulada.
+4. Usuário confirma com OK; sistema libera a conta e abre a área correspondente.
+5. Em Minha conta, usuário consulta seus dados, altera a senha mediante a atual, sai ou solicita excluir a conta.
+6. Em Minha conta do Aluno, sistema exibe Curso logo abaixo de Perfil; o restante das ações é mantido.
 
 ### Alternativas
 
+- Alterar perfil: retornar à escolha inicial e abrir o formulário do novo perfil, sem criar uma conta.
 - E-mail já cadastrado ou senha inválida: informar erro sem duplicar conta.
 - Senha atual incorreta ou nova senha divergente: não alterar a credencial.
 - Exclusão cancelada: manter conta e sessão. Exclusão confirmada: remover os dados associados à conta e encerrar a sessão.

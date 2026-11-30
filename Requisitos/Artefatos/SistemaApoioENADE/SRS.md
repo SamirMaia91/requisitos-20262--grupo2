@@ -18,7 +18,7 @@ Ambiente de questões objetivas, simulados, materiais, correção comentada, ind
 
 O Aluno pratica, realiza simulados, consulta materiais e seus resultados e envia dúvidas. O Gestor Acadêmico publica questões, simulados e materiais, responde dúvidas e consulta o painel agregado. Ambos gerenciam a própria conta.
 
-O cadastro solicita nome, e-mail, senha, confirmação e perfil. Somente Aluno informa curso obrigatório; o curso aparece abaixo do perfil em Minha conta, sem edição nessa tela. A confirmação de e-mail é simulada por aviso com OK.
+O cadastro começa com uma etapa exclusiva para escolher Aluno ou Gestor Acadêmico. Somente após a escolha, o sistema abre o formulário com nome, e-mail, senha e confirmação; a opção Alterar perfil retorna à etapa inicial. Somente Aluno informa curso obrigatório, em texto livre logo abaixo de Seu nome; o curso aparece abaixo do perfil em Minha conta, sem edição nessa tela. A confirmação de e-mail é simulada por aviso com OK.
 
 ### 2.2 Ambiente e limites
 

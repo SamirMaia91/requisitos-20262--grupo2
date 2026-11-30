@@ -625,14 +625,32 @@
         : "<p>Aguardando a primeira atividade concluída.</p>"}</section>`;
   }
   function courseField() {
-    return `<div id="student-course-field" hidden><label for="student-course">Curso<input type="text" id="student-course" name="course" autocomplete="off" maxlength="150" placeholder="Digite o nome do seu curso" disabled></label></div>`;
+    return `<div id="student-course-field"><label for="student-course">Curso<input type="text" id="student-course" name="course" autocomplete="off" maxlength="150" placeholder="Digite o nome do seu curso" required></label></div>`;
   }
-  function auth(signup = false) {
-    const profileField = signup ? `<fieldset class="profile-choice"><legend>Qual é o seu perfil?</legend>
-      <div><label><input type="radio" name="role" value="estudante" required><span>${icon("book")} Sou Aluno</span></label>
-      <label><input type="radio" name="role" value="gestor" required><span>${icon("chart")} Sou Gestor Acadêmico</span></label></div>
-      </fieldset>` : "";
-    return `<div class="auth-layout"><section class="auth-story"><div><p class="eyebrow">APRENDER É CONSTRUIR CAMINHOS</p><h2>Seu próximo passo<br>merece <em>atenção.</em></h2><p>Um espaço para praticar, compreender suas respostas e voltar ao que realmente importa: aprender.</p><div class="auth-points"><div>${icon("book")} Questões com origem identificada</div><div>${icon("clock")} Desafios com tempo definido</div><div>${icon("chart")} Um histórico que acompanha seu ritmo</div></div></div><small class="auth-credits"><strong>Projeto Acadêmico</strong><br />Mário Gonçalves<br />Ana Gabriella<br />Samir Figueiredo<br />Maria Fabielen</small></section><section class="auth-form-panel"><p class="eyebrow">${signup ? "SEU ESPAÇO COMEÇA AQUI" : "ACESSE SEU ESPAÇO"}</p><h1>${signup ? "Crie sua conta." : "Entre para continuar."}</h1><p class="intro">${signup ? "Crie seu perfil para acessar a área correspondente na plataforma." : "Acesse a conta que você cadastrou na plataforma."}</p><form id="auth-form" data-mode="${signup ? "signup" : "login"}">${profileField}${signup ? '<label>Seu nome<input name="name" autocomplete="name" required maxlength="80" placeholder="Como você gostaria de ser chamado?"></label>' : ""}${signup ? courseField() : ""}<label>E-mail<input type="email" name="email" autocomplete="email" required maxlength="200" placeholder="Seu endereço de e-mail"></label><div class="password-field"><label for="password">Senha<input type="password" name="password" id="password" autocomplete="${signup ? "new-password" : "current-password"}" required minlength="8" maxlength="128" placeholder="${signup ? "Pelo menos 8 caracteres" : "Sua senha"}"></label><button type="button" class="password-toggle" data-password="password" aria-controls="password">${icon("eye")}<span>Mostrar senha</span></button></div>${signup ? '<div class="password-field"><label for="confirmation">Confirme sua senha<input type="password" name="confirmation" id="confirmation" autocomplete="new-password" required minlength="8" maxlength="128" placeholder="Digite a senha novamente"></label><button type="button" class="password-toggle" data-password="confirmation" aria-controls="confirmation">' + icon("eye") + '<span>Mostrar senha</span></button></div>' : ""}<p id="form-error" class="form-error notice error" role="alert"></p><button class="primary" id="auth-submit">${signup ? "Criar uma conta" : "Entrar no meu espaço"} ${icon("arrow")}</button></form><p class="auth-bottom">${signup ? 'Já criou sua conta? <a href="#entrar">Entrar</a>' : 'Ainda não tem Conta? <a href="#cadastro">Criar uma conta</a>.'}</p></section></div>`;
+  function auth(signup = false, profile) {
+    const role = profile === "aluno" ? "estudante" : profile === "gestor" ? "gestor" : null;
+    const choosingProfile = signup && !role;
+    const roleLabel = role === "estudante" ? "Aluno" : "Gestor Acadêmico";
+    const title = choosingProfile ? "Qual é o seu perfil?" : signup ? `Crie sua conta de ${roleLabel}.` : "Entre para continuar.";
+    const intro = choosingProfile ? "Escolha seu perfil para abrir o formulário de cadastro."
+      : signup ? "Preencha seus dados para começar a usar seu espaço." : "Acesse a conta que você cadastrou na plataforma.";
+    const content = choosingProfile ? `<nav class="profile-choice" aria-label="Escolha seu perfil">
+      <a class="profile-option" href="#cadastro/aluno"><span class="profile-option-icon">${icon("book")}</span><span><strong>Sou Aluno</strong><small>Pratique questões, faça simulados e acompanhe seu desempenho.</small></span>${icon("arrow")}</a>
+      <a class="profile-option" href="#cadastro/gestor"><span class="profile-option-icon">${icon("chart")}</span><span><strong>Sou Gestor Acadêmico</strong><small>Publique conteúdos, crie simulados e acompanhe os Alunos.</small></span>${icon("arrow")}</a>
+      </nav>` : `<form id="auth-form" data-mode="${signup ? "signup" : "login"}">
+      ${signup ? `<input type="hidden" name="role" value="${role}"><label>Seu nome<input name="name" autocomplete="name" required maxlength="80" placeholder="Como você gostaria de ser chamado?"></label>` : ""}
+      ${signup && role === "estudante" ? courseField() : ""}
+      <label>E-mail<input type="email" name="email" autocomplete="email" required maxlength="200" placeholder="Seu endereço de e-mail"></label>
+      <div class="password-field"><label for="password">Senha<input type="password" name="password" id="password" autocomplete="${signup ? "new-password" : "current-password"}" required minlength="8" maxlength="128" placeholder="${signup ? "Pelo menos 8 caracteres" : "Sua senha"}"></label><button type="button" class="password-toggle" data-password="password" aria-controls="password">${icon("eye")}<span>Mostrar senha</span></button></div>
+      ${signup ? '<div class="password-field"><label for="confirmation">Confirme sua senha<input type="password" name="confirmation" id="confirmation" autocomplete="new-password" required minlength="8" maxlength="128" placeholder="Digite a senha novamente"></label><button type="button" class="password-toggle" data-password="confirmation" aria-controls="confirmation">' + icon("eye") + '<span>Mostrar senha</span></button></div>' : ""}
+      <p id="form-error" class="form-error notice error" role="alert"></p>
+      <button type="submit" class="primary" id="auth-submit">${signup ? "Criar uma conta" : "Entrar no meu espaço"} ${icon("arrow")}</button></form>`;
+    return `<div class="auth-layout"><section class="auth-story"><div><p class="eyebrow">APRENDER É CONSTRUIR CAMINHOS</p><h2>Seu próximo passo<br>merece <em>atenção.</em></h2><p>Um espaço para praticar, compreender suas respostas e voltar ao que realmente importa: aprender.</p><div class="auth-points"><div>${icon("book")} Questões com origem identificada</div><div>${icon("clock")} Desafios com tempo definido</div><div>${icon("chart")} Um histórico que acompanha seu ritmo</div></div></div><small class="auth-credits"><strong>Projeto Acadêmico</strong><br />Mário Gonçalves<br />Ana Gabriella<br />Samir Figueiredo<br />Maria Fabielen</small></section>
+      <section class="auth-form-panel">
+      ${signup && !choosingProfile ? '<a class="auth-back" href="#cadastro">← Alterar perfil</a>' : ""}
+      <p class="eyebrow">${signup ? choosingProfile ? "ETAPA 1 DE 2 · ESCOLHA DO PERFIL" : "ETAPA 2 DE 2 · SEUS DADOS" : "ACESSE SEU ESPAÇO"}</p>
+      <h1>${title}</h1><p class="intro">${intro}</p>${content}
+      <p class="auth-bottom">${signup ? 'Já criou sua conta? <a href="#entrar">Entrar</a>' : 'Ainda não tem conta? <a href="#cadastro">Criar uma conta</a>.'}</p></section></div>`;
   }
   function passwordChangeForm() {
     return `<section class="card reduced account-password-card"><div class="section-head"><div><p class="overline">SEGURANÇA DA CONTA</p><h2>Criar uma nova senha</h2><p>Atualize a senha usada para entrar nesta conta.</p></div></div><form id="password-form" class="form-grid"><div class="password-field full"><label for="account-current-password">Senha atual<input type="password" id="account-current-password" name="currentPassword" required minlength="8" maxlength="128" autocomplete="current-password"></label><button type="button" class="password-toggle" data-password="account-current-password" aria-controls="account-current-password">${icon("eye")}<span>Mostrar senha</span></button></div><div class="password-field"><label for="account-new-password">Nova senha<input type="password" id="account-new-password" name="newPassword" required minlength="8" maxlength="128" autocomplete="new-password"></label><button type="button" class="password-toggle" data-password="account-new-password" aria-controls="account-new-password">${icon("eye")}<span>Mostrar senha</span></button></div><div class="password-field"><label for="account-password-confirmation">Confirmar nova senha<input type="password" id="account-password-confirmation" name="confirmation" required minlength="8" maxlength="128" autocomplete="new-password"></label><button type="button" class="password-toggle" data-password="account-password-confirmation" aria-controls="account-password-confirmation">${icon("eye")}<span>Mostrar senha</span></button></div><p id="form-error" class="form-error notice error full" role="alert"></p><div class="form-actions full"><button class="primary">Salvar nova senha ${icon("check")}</button></div></form></section>`;
@@ -872,7 +890,7 @@
       gestor: () => managerPanel(id),
       materiais: materials,
       entrar: () => auth(false),
-      cadastro: () => auth(true),
+      cadastro: () => auth(true, id),
       conta: accountPage,
       acesso: accountPage,
       admin: () => admin(id),
@@ -894,7 +912,7 @@
       gestor: "Painel acadêmico",
       materiais: "Materiais de estudo",
       entrar: "Entrar",
-      cadastro: "Criar conta",
+      cadastro: id === "aluno" ? "Criar conta de Aluno" : id === "gestor" ? "Criar conta de Gestor Acadêmico" : "Escolher perfil",
       conta: "Minha conta",
       acesso: "Minha conta",
       admin: id === "materiais" ? "Materiais de estudo" : "Banco de questões",
@@ -1024,6 +1042,7 @@
     return base64(new Uint8Array(value));
   }
   async function authSubmit(form, data) {
+    const registrationRoute = location.hash;
     const signup = form.dataset.mode === "signup",
       email = String(data.get("email")).trim().toLocaleLowerCase("pt-BR"),
       password = String(data.get("password"));
@@ -1057,8 +1076,9 @@
         const course = role === "estudante" ? String(data.get("course") || "").trim() : "";
         if (role === "estudante" && (!course || course.length > 150)) throw Error("Informe seu curso, com até 150 caracteres.");
         const a = { id: uuid(), name, email, role, salt, hash, created: Date.now(), ...(role === "estudante" ? { course } : {}) };
+        if (location.hash !== registrationRoute || !form.isConnected) return;
         dialog("Confirme seu e-mail", `E-mail de confirmação simulado para <strong>${e(email)}</strong>. Clique em OK para verificar o endereço e liberar seu cadastro.`, "OK", () => {
-          if (location.hash !== "#cadastro" || account()) return;
+          if (location.hash !== registrationRoute || !form.isConnected || account()) return;
           if (state.accounts.some(item => item.email === email)) return formError("Este endereço já está cadastrado.");
           a.emailVerifiedAt = Date.now();
           state.accounts.push(a);
@@ -1557,13 +1577,6 @@
     if (event.target.closest("#filters")) document.querySelector("#bank-results")?.remove();
   });
   main.addEventListener("change", (event) => {
-    if (event.target.matches("#auth-form [name=role]")) {
-      const student = event.target.value === "estudante";
-      const field = document.querySelector("#student-course-field");
-      field.hidden = !student;
-      field.querySelector("input").disabled = !student;
-      field.querySelector("input").required = student;
-    }
     if (event.target.matches("#material-form [name=attachment]"))
       event.target.parentElement.querySelector(".attachment-name").textContent =
         event.target.files[0]?.name || "Nenhum arquivo selecionado";

@@ -38,8 +38,8 @@ Ambos possuem **Minha conta**, com alteração de senha, saída e exclusão da p
 
 ## Experimente o protótipo
 
-1. Abra o protótipo e escolha **Criar uma conta**. Selecione **Aluno** ou **Gestor Acadêmico**.
-2. Preencha os dados — incluindo o curso, para Aluno — e confirme o aviso de verificação simulada de e-mail com **OK**.
+1. Abra o protótipo e escolha **Criar uma conta**. A primeira etapa mostra somente a escolha entre **Aluno** e **Gestor Acadêmico**.
+2. Selecione o perfil para abrir seu formulário. Preencha os dados — incluindo o curso abaixo de Seu nome, somente para Aluno — e confirme o aviso de verificação simulada de e-mail com **OK**. A opção **Alterar perfil** retorna à primeira etapa.
 3. Como **Aluno**, aplique os filtros no **Banco de questões**, responda e confira a correção. Use **Discutir** para enviar uma dúvida com sua resposta e o gabarito.
 4. Como **Gestor Acadêmico**, publique uma questão, um material ou um simulado. Consulte **Dúvidas dos alunos** para responder e **Painel acadêmico** para acompanhar os indicadores.
 5. Alterne entre as contas no **mesmo navegador e endereço do site** para demonstrar as publicações e respostas.

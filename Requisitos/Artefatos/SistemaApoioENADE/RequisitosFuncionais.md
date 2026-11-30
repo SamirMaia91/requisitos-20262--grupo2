@@ -4,11 +4,11 @@
 
 ## RF-01 — Cadastrar e autenticar usuários
 
-Permitir escolher Aluno ou Gestor Acadêmico no cadastro, informar nome, e-mail e senha e confirmar a senha. No protótipo, a confirmação de e-mail é simulada por um aviso com botão OK; nenhum e-mail é enviado. Ao confirmar, liberar a conta e a área do perfil selecionado. Somente Aluno deve informar seu curso; o campo não aparece para Gestor Acadêmico.
+Apresentar primeiro a escolha entre Aluno e Gestor Acadêmico, sem exibir campos de cadastro. Após a seleção, abrir o formulário correspondente para informar nome, e-mail e senha e confirmar a senha. Permitir retornar à escolha pela opção Alterar perfil. No protótipo, a confirmação de e-mail é simulada por um aviso com botão OK; nenhum e-mail é enviado. Ao confirmar, liberar a conta e a área do perfil selecionado. Somente Aluno deve informar seu curso; o campo não aparece para Gestor Acadêmico.
 
 **Origem:** NEC-05 · **Casos de uso:** UC-01 · **Regras:** RN-01 · **Prioridade:** Alta
 
-**Aceitação:** Os dois perfis possuem cadastro e login. O menu aparece somente após autenticação. Mostrar/ocultar funciona nos campos de senha e confirmação. A primeira entrada usa saudação diferente do retorno. O curso é obrigatório e fica visível abaixo do perfil em Minha conta, sem formulário de edição.
+**Aceitação:** Os dois perfis possuem cadastro e login. A primeira etapa contém apenas as duas opções de perfil; o formulário aparece somente após a escolha. Alterar perfil permite voltar e escolher novamente. O formulário do Aluno apresenta Curso em texto livre logo abaixo de Seu nome; o do Gestor Acadêmico não apresenta esse campo. O menu aparece somente após autenticação. Mostrar/ocultar funciona nos campos de senha e confirmação. A primeira entrada usa saudação diferente do retorno. O curso é obrigatório e fica visível abaixo do perfil em Minha conta, sem formulário de edição.
 
 ## RF-02 — Consultar banco de questões
 
