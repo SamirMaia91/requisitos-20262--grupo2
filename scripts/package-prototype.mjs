@@ -34,4 +34,15 @@ for (const name of [
     recursive: true,
   });
 }
+// A apresentação final acompanha o protótipo publicado. Mantemos a mesma
+// estrutura relativa de recursos usada quando o pitch é aberto no repositório.
+await fs.cp(path.join(root, "Pitch"), path.join(destination, "pitch"), {
+  recursive: true,
+});
+const pitchFavicon = path.join(
+  destination,
+  "Requisitos/Artefatos/SistemaApoioENADE/Prototipos/favicon.svg",
+);
+await fs.mkdir(path.dirname(pitchFavicon), { recursive: true });
+await fs.copyFile(path.join(source, "favicon.svg"), pitchFavicon);
 console.log("Distribuição preparada em " + destination);
