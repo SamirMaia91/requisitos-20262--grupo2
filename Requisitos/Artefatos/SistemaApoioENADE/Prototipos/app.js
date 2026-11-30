@@ -314,7 +314,9 @@
       head(
         "SEU ESPAÇO DE APRENDIZADO",
         name
-          ? `Bem-vindo de volta, ${e(name)}!`
+          ? (account()?.lastLoginAt
+            ? `Bem-vindo de volta, ${e(name)}!`
+            : `Bem-vindo ao seu espaço, ${e(name)}!`)
           : "Um bom caminho começa aqui.",
         "Pratique com propósito, compreenda as respostas e construa sua preparação para o ENADE.",
       ) +
@@ -474,7 +476,7 @@
         "Agora é o seu momento.",
         "As respostas são salvas ao selecionar. Você pode revisar as alternativas até encerrar.",
       ) +
-      `<div class="two-column"><section class="card"><div class="exam-header"><div><p class="overline">QUESTÃO ${index + 1} DE ${a.questions.length}</p><h2 class="no-margin">${e(q.title || q.theme)}</h2></div><span class="timer" id="timer" aria-label="Tempo restante"></span></div><div class="exam-progress" aria-hidden="true"><span id="exam-bar" style="width:${(answered / a.questions.length) * 100}%"></span></div>${meta(q)}<p class="question-text">${e(q.statement)}</p>${q.adapted ? '<p class="question-description">Adaptação textual de questão real. Referências disponíveis na correção.</p>' : ""}<form id="running" data-id="${q.id}">${options(q, a.answers[q.id])}</form><div class="form-actions"><button class="secondary" data-step="${index - 1}" ${index === 0 ? "disabled" : ""}>Anterior</button><button class="primary" data-step="${index + 1}" ${index === a.questions.length - 1 ? "disabled" : ""}>Próxima questão ${icon("arrow")}</button></div></section><aside class="info-stack"><section class="info-card"><p class="overline">SEU ANDAMENTO</p><h3 id="answered-count">${answered} de ${a.questions.length} respondida(s)</h3><div class="progress-nav" aria-label="Navegar entre questões">${a.questions.map((q, i) => `<button data-step="${i}" class="${a.answers[q.id] ? "answered " : ""}${i === index ? "current" : ""}" ${i === index ? 'aria-current="step"' : ""} aria-label="Questão ${i + 1}${a.answers[q.id] ? ", respondida" : ""}">${i + 1}</button>`).join("")}</div><div class="progress-legend"><span><i class="legend-box"></i>Respondida</span><span><i class="legend-box active"></i>Atual</span></div><button class="primary" id="finish">Encerrar simulado ${icon("check")}</button><p class="data-note">Após a confirmação, as respostas não poderão ser alteradas.</p></section><section class="info-card"><h3>Concentre-se no raciocínio.</h3><p class="info-note">Use os números para voltar às questões que quiser revisar. O prazo continua valendo se você sair desta tela.</p></section></aside></div>`
+      `<div class="two-column"><section class="card"><div class="exam-header"><div><p class="overline">QUESTÃO ${index + 1} DE ${a.questions.length}</p><h2 class="no-margin">${e(q.title || q.theme)}</h2></div><span class="timer" id="timer" aria-label="Tempo restante"></span></div><div class="exam-progress" aria-hidden="true"><span id="exam-bar" style="width:${(answered / a.questions.length) * 100}%"></span></div>${meta(q)}<p class="question-text">${e(q.statement)}</p>${q.adapted ? '<p class="question-description">Adaptação textual de questão real. Referências disponíveis na correção.</p>' : ""}<form id="running" data-id="${q.id}">${options(q, a.answers[q.id])}</form><div class="form-actions exam-actions"><button class="secondary" data-step="${index - 1}" ${index === 0 ? "disabled" : ""}>Anterior</button><button class="danger" id="finish">Encerrar simulado ${icon("check")}</button><button class="primary" data-step="${index + 1}" ${index === a.questions.length - 1 ? "disabled" : ""}>Próxima questão ${icon("arrow")}</button></div></section><aside class="info-stack"><section class="info-card"><p class="overline">SEU ANDAMENTO</p><h3 id="answered-count">${answered} de ${a.questions.length} respondida(s)</h3><div class="progress-nav" aria-label="Navegar entre questões">${a.questions.map((q, i) => `<button data-step="${i}" class="${a.answers[q.id] ? "answered " : ""}${i === index ? "current" : ""}" ${i === index ? 'aria-current="step"' : ""} aria-label="Questão ${i + 1}${a.answers[q.id] ? ", respondida" : ""}">${i + 1}</button>`).join("")}</div><div class="progress-legend"><span><i class="legend-box"></i>Respondida</span><span><i class="legend-box active"></i>Atual</span></div><p class="data-note">Após a confirmação, as respostas não poderão ser alteradas.</p></section><section class="info-card"><h3>Concentre-se no raciocínio.</h3><p class="info-note">Use os números para voltar às questões que quiser revisar. O prazo continua valendo se você sair desta tela.</p></section></aside></div>`
     );
   }
   function result(id) {
@@ -593,7 +595,8 @@
       const percent = correct * 100 / total;
       return `<li><div><strong>${e(theme)}</strong><span>${correct} de ${total} · ${pct(percent)}</span></div><div class="bar" aria-hidden="true"><span style="width:${percent}%"></span></div></li>`;
     }).join("");
-    return `<div class="page-head"><div><h1>Painel acadêmico</h1><p>Bem-vindo de volta, ${e(account().name)}!</p></div></div>
+    const greeting = account()?.lastLoginAt ? `Bem-vindo de volta, ${e(account().name)}!` : `Bem-vindo ao painel, ${e(account().name)}!`;
+    return `<div class="page-head"><div><h1>Painel acadêmico</h1><p>${greeting}</p></div></div>
       <div class="metrics">${metric("Alunos participantes", participants, "", "user")}
       ${metric("Atividades concluídas", attempts.length, "", "clock")}
       ${metric("Aproveitamento geral", summary.total ? pct(summary.percent) : "—", "Acertos sobre questões avaliadas", "chart", true)}</div>
@@ -606,13 +609,16 @@
       <div><label><input type="radio" name="role" value="estudante" required><span>${icon("book")} Sou aluno</span></label>
       <label><input type="radio" name="role" value="gestor" required><span>${icon("chart")} Sou gestor acadêmico</span></label></div>
       </fieldset>` : "";
-    return `<div class="auth-layout"><section class="auth-story"><div><p class="eyebrow">APRENDER É CONSTRUIR CAMINHOS</p><h2>Seu próximo passo<br>merece <em>atenção.</em></h2><p>Um espaço para praticar, compreender suas respostas e voltar ao que realmente importa: aprender.</p><div class="auth-points"><div>${icon("book")} Questões com origem identificada</div><div>${icon("clock")} Desafios com tempo definido</div><div>${icon("chart")} Um histórico que acompanha seu ritmo</div></div></div><small class="auth-credits"><strong>Projeto Acadêmico</strong><br />Mário Gonçalves<br />Ana Gabriella<br />Samir Figueiredo<br />Maria Fabielen</small></section><section class="auth-form-panel"><p class="eyebrow">${signup ? "SEU ESPAÇO COMEÇA AQUI" : "BOM TER VOCÊ DE VOLTA"}</p><h1>${signup ? "Crie sua conta." : "Entre para continuar."}</h1><p class="intro">${signup ? "Crie seu perfil para acessar a área correspondente na plataforma." : "Acesse a conta que você cadastrou na plataforma."}</p><form id="auth-form" data-mode="${signup ? "signup" : "login"}">${profileField}${signup ? '<label>Seu nome<input name="name" autocomplete="name" required maxlength="80" placeholder="Como você gostaria de ser chamado?"></label>' : ""}<label>E-mail<input type="email" name="email" autocomplete="email" required maxlength="200" placeholder="Seu endereço de e-mail"></label><div class="password-field"><label for="password">Senha<input type="password" name="password" id="password" autocomplete="${signup ? "new-password" : "current-password"}" required minlength="8" maxlength="128" placeholder="${signup ? "Pelo menos 8 caracteres" : "Sua senha"}"></label><button type="button" class="password-toggle" data-password="password" aria-controls="password">${icon("eye")}<span>Mostrar senha</span></button></div>${signup ? '<label>Confirme sua senha<input type="password" name="confirmation" autocomplete="new-password" required minlength="8" maxlength="128" placeholder="Digite a senha novamente"></label>' : ""}<p id="form-error" class="form-error notice error" role="alert"></p><button class="primary" id="auth-submit">${signup ? "Criar uma conta" : "Entrar no meu espaço"} ${icon("arrow")}</button></form><p class="auth-bottom">${signup ? 'Já criou sua conta? <a href="#entrar">Entrar</a>' : 'Ainda não tem Conta? <a href="#cadastro">Criar uma conta</a>.'}</p></section></div>`;
+    return `<div class="auth-layout"><section class="auth-story"><div><p class="eyebrow">APRENDER É CONSTRUIR CAMINHOS</p><h2>Seu próximo passo<br>merece <em>atenção.</em></h2><p>Um espaço para praticar, compreender suas respostas e voltar ao que realmente importa: aprender.</p><div class="auth-points"><div>${icon("book")} Questões com origem identificada</div><div>${icon("clock")} Desafios com tempo definido</div><div>${icon("chart")} Um histórico que acompanha seu ritmo</div></div></div><small class="auth-credits"><strong>Projeto Acadêmico</strong><br />Mário Gonçalves<br />Ana Gabriella<br />Samir Figueiredo<br />Maria Fabielen</small></section><section class="auth-form-panel"><p class="eyebrow">${signup ? "SEU ESPAÇO COMEÇA AQUI" : "BOM TER VOCÊ DE VOLTA"}</p><h1>${signup ? "Crie sua conta." : "Entre para continuar."}</h1><p class="intro">${signup ? "Crie seu perfil para acessar a área correspondente na plataforma." : "Acesse a conta que você cadastrou na plataforma."}</p><form id="auth-form" data-mode="${signup ? "signup" : "login"}">${profileField}${signup ? '<label>Seu nome<input name="name" autocomplete="name" required maxlength="80" placeholder="Como você gostaria de ser chamado?"></label>' : ""}<label>E-mail<input type="email" name="email" autocomplete="email" required maxlength="200" placeholder="Seu endereço de e-mail"></label><div class="password-field"><label for="password">Senha<input type="password" name="password" id="password" autocomplete="${signup ? "new-password" : "current-password"}" required minlength="8" maxlength="128" placeholder="${signup ? "Pelo menos 8 caracteres" : "Sua senha"}"></label><button type="button" class="password-toggle" data-password="password" aria-controls="password">${icon("eye")}<span>Mostrar senha</span></button></div>${signup ? '<div class="password-field"><label for="confirmation">Confirme sua senha<input type="password" name="confirmation" id="confirmation" autocomplete="new-password" required minlength="8" maxlength="128" placeholder="Digite a senha novamente"></label><button type="button" class="password-toggle" data-password="confirmation" aria-controls="confirmation">${icon("eye")}<span>Mostrar senha</span></button></div>' : ""}<p id="form-error" class="form-error notice error" role="alert"></p><button class="primary" id="auth-submit">${signup ? "Criar uma conta" : "Entrar no meu espaço"} ${icon("arrow")}</button></form><p class="auth-bottom">${signup ? 'Já criou sua conta? <a href="#entrar">Entrar</a>' : 'Ainda não tem Conta? <a href="#cadastro">Criar uma conta</a>.'}</p></section></div>`;
+  }
+  function passwordChangeForm() {
+    return `<section class="card reduced account-password-card"><div class="section-head"><div><p class="overline">SEGURANÇA DA CONTA</p><h2>Criar uma nova senha</h2><p>Atualize a senha usada para entrar nesta conta.</p></div></div><form id="password-form" class="form-grid"><div class="password-field full"><label for="account-current-password">Senha atual<input type="password" id="account-current-password" name="currentPassword" required minlength="8" autocomplete="current-password"></label><button type="button" class="password-toggle" data-password="account-current-password" aria-controls="account-current-password">${icon("eye")}<span>Mostrar senha</span></button></div><div class="password-field"><label for="account-new-password">Nova senha<input type="password" id="account-new-password" name="newPassword" required minlength="8" autocomplete="new-password"></label><button type="button" class="password-toggle" data-password="account-new-password" aria-controls="account-new-password">${icon("eye")}<span>Mostrar senha</span></button></div><div class="password-field"><label for="account-password-confirmation">Confirmar nova senha<input type="password" id="account-password-confirmation" name="confirmation" required minlength="8" autocomplete="new-password"></label><button type="button" class="password-toggle" data-password="account-password-confirmation" aria-controls="account-password-confirmation">${icon("eye")}<span>Mostrar senha</span></button></div><p id="form-error" class="form-error notice error full" role="alert"></p><div class="form-actions full"><button class="primary">Salvar nova senha ${icon("check")}</button></div></form></section>`;
   }
   function accountPage() {
     const a = account();
     if (isManager()) {
       return head("GESTOR ACADÊMICO", "Minha conta", "Perfil de acompanhamento acadêmico.") +
-        `<section class="card reduced"><div class="account-profile"><span class="avatar large">${e(initials(a.name))}</span><div><h2>${e(a.name)}</h2><p>${e(a.email)}</p></div></div><div class="account-row"><span>Perfil</span><strong>Gestor Acadêmico</strong></div><div class="actions spaced account-actions"><button class="secondary account-action" id="logout">${icon("logout")}Sair da conta</button><button class="danger account-action" id="delete-account">${icon("trash")}Excluir conta</button></div></section>`;
+        `<section class="card reduced"><div class="account-profile"><span class="avatar large">${e(initials(a.name))}</span><div><h2>${e(a.name)}</h2><p>${e(a.email)}</p></div></div><div class="account-row"><span>Perfil</span><strong>Gestor Acadêmico</strong></div><div class="actions spaced account-actions"><button class="secondary account-action" id="logout">${icon("logout")}Sair da conta</button><button class="danger account-action" id="delete-account">${icon("trash")}Excluir conta</button></div></section>${passwordChangeForm()}`;
     }
     return (
       head(
@@ -620,7 +626,7 @@
         "Seu espaço, suas escolhas.",
         "Gerencie sua sessão e entenda como seus dados de estudo são usados neste protótipo.",
       ) +
-      `<div><section class="card reduced"><div class="account-profile"><span class="avatar large">${a ? e(initials(a.name)) : icon("user")}</span><div><h2>${a ? e(a.name) : "Visitante"}</h2><p>${a ? e(a.email) : "Você está explorando sem uma conta."}</p></div></div><div class="account-row"><span>Perfil</span><strong>${a ? "Aluno" : "Visitante"}</strong></div><div class="actions spaced">${a ? `<button class="secondary account-action" id="logout">${icon("logout")}Sair da conta</button><button class="danger account-action" id="delete-account">${icon("trash")}Excluir conta</button>` : link("entrar", "Entrar", "primary", "arrow")}${!a ? link("cadastro", "Criar conta", "secondary") : ""}</div></section></div>`
+      `<div><section class="card reduced"><div class="account-profile"><span class="avatar large">${a ? e(initials(a.name)) : icon("user")}</span><div><h2>${a ? e(a.name) : "Visitante"}</h2><p>${a ? e(a.email) : "Você está explorando sem uma conta."}</p></div></div><div class="account-row"><span>Perfil</span><strong>${a ? "Aluno" : "Visitante"}</strong></div><div class="actions spaced">${a ? `<button class="secondary account-action" id="logout">${icon("logout")}Sair da conta</button><button class="danger account-action" id="delete-account">${icon("trash")}Excluir conta</button>` : link("entrar", "Entrar", "primary", "arrow")}${!a ? link("cadastro", "Criar conta", "secondary") : ""}</div></section>${a ? passwordChangeForm() : ""}</div>`
     );
   }
   function initials(name) {
@@ -642,7 +648,7 @@
         isQ ? "Cadastre, revise e mantenha as questões do banco." : "Cadastre, revise e mantenha os materiais de estudo.",
         link(
           isQ ? "editar-questao" : "editar-material",
-          isQ ? "Nova questão" : "Novo material",
+          isQ ? "Cadastrar questão manualmente" : "Novo material",
           "primary",
           "plus",
         ),
@@ -669,13 +675,13 @@
     };
     return (
       head(
-        "CURADORIA DE QUESTÕES",
+        "CADASTRO DE QUESTÕES",
         id
           ? "Revise o conteúdo com cuidado."
           : "Uma nova oportunidade de aprender.",
-        "Informe a origem e confira o gabarito. Uma edição cria uma nova versão para as próximas tentativas.",
+        "Cadastre uma questão manualmente em três passos: identifique o tema, escreva o enunciado e as alternativas e confira o gabarito antes de publicar.",
       ) +
-      `<section class="card reduced"><form id="question-form" data-id="${e(id || "")}" data-revision="${q.version || 1}-${e(q.status || "")}"><div class="form-section"><div class="form-section-title"><span class="step-badge">1</span> Identificação e origem</div><div class="form-grid"><label class="full">Título da questão<input name="title" required maxlength="150" value="${e(q.title)}"></label><label>Ano da prova<input type="number" name="year" required min="2004" max="${new Date().getFullYear()}" value="${q.year}"></label><label>Curso<input name="course" required maxlength="150" value="${e(q.course)}"></label><label>Componente<select name="component">${["Formação geral", "Componente específico"].map((c) => `<option ${q.component === c ? "selected" : ""}>${c}</option>`).join("")}</select></label><label>Tema<input name="theme" required maxlength="120" value="${e(q.theme)}"></label><label>Número original<input name="number" required maxlength="20" value="${e(q.number)}"></label><label>URL HTTPS da prova<input type="url" name="source" required value="${e(q.source)}"></label><label class="full">URL HTTPS do gabarito<input type="url" name="answerSource" required value="${e(q.answerSource)}"></label></div></div><div class="form-section"><div class="form-section-title"><span class="step-badge">2</span> Questão e alternativas</div><div class="form-grid"><label class="full">Enunciado<textarea name="statement" required maxlength="20000">${e(q.statement)}</textarea></label>${C.letters.map((l, i) => `<label class="full">Alternativa ${l}<textarea name="option${l}" required maxlength="5000">${e(q.options[i])}</textarea></label>`).join("")}<label>Gabarito<select name="correct">${C.letters.map((l) => `<option ${q.correct === l ? "selected" : ""}>${l}</option>`).join("")}</select></label><label class="full">Observações sobre o gabarito<textarea name="comment" required maxlength="10000">${e(q.comment)}</textarea></label></div></div><div class="form-section"><div class="form-section-title"><span class="step-badge">3</span> Conferência e publicação</div><label class="check-label"><input type="checkbox" name="reviewed"><span>Conferi os campos, a fonte, o gabarito e o comentário desta versão e quero publicá-la. Sem esta confirmação, a questão ficará em rascunho.</span></label>${q.adapted ? '<p class="data-note">Esta questão é uma adaptação de prova oficial. Preserve a identificação da adaptação e as referências.</p>' : ""}<p id="form-error" class="form-error notice error" role="alert"></p><div class="form-actions">${link("admin/questoes", "Cancelar", "text-link")}<button class="primary">Salvar questão ${icon("check")}</button></div></div></form></section>`
+      `<section class="card reduced"><form id="question-form" data-id="${e(id || "")}" data-revision="${q.version || 1}-${e(q.status || "")}"><div class="form-section"><div class="form-section-title"><span class="step-badge">1</span> Identificação e origem</div><div class="form-grid"><label class="full">Título da questão<input name="title" required maxlength="150" value="${e(q.title)}"></label><label>Ano da prova<input type="number" name="year" required min="2004" max="${new Date().getFullYear()}" value="${q.year}"></label><label>Curso<input name="course" required maxlength="150" value="${e(q.course)}"></label><label>Componente<select name="component">${["Formação geral", "Componente específico"].map((c) => `<option ${q.component === c ? "selected" : ""}>${c}</option>`).join("")}</select></label><label>Tema<input name="theme" required maxlength="120" value="${e(q.theme)}"></label><label>Número original<input name="number" required maxlength="20" value="${e(q.number)}"></label><label>URL HTTPS da prova<input type="url" name="source" required value="${e(q.source)}"></label><label class="full">URL HTTPS do gabarito<input type="url" name="answerSource" required value="${e(q.answerSource)}"></label></div></div><div class="form-section"><div class="form-section-title"><span class="step-badge">2</span> Questão e alternativas</div><div class="form-grid"><label class="full">Enunciado<textarea name="statement" required maxlength="20000">${e(q.statement)}</textarea></label>${C.letters.map((l, i) => `<label class="full">Alternativa ${l}<textarea name="option${l}" required maxlength="5000">${e(q.options[i])}</textarea></label>`).join("")}<label>Gabarito<select name="correct">${C.letters.map((l) => `<option ${q.correct === l ? "selected" : ""}>${l}</option>`).join("")}</select></label><label class="full">Observações sobre o gabarito<textarea name="comment" required maxlength="10000">${e(q.comment)}</textarea></label></div></div><div class="form-section"><div class="form-section-title"><span class="step-badge">3</span> Conferência e publicação</div><label class="check-label"><input type="checkbox" name="reviewed" ${q.reviewed ? "checked" : ""}><span>Conferi os campos, a fonte, o gabarito e o comentário desta versão e quero publicá-la. Sem esta confirmação, a questão ficará em rascunho.</span></label>${q.adapted ? '<p class="data-note">Esta questão é uma adaptação de prova oficial. Preserve a identificação da adaptação e as referências.</p>' : ""}<p id="form-error" class="form-error notice error" role="alert"></p><div class="form-actions">${link("admin/questoes", "Cancelar", "text-link")}<button class="primary">Salvar questão ${icon("check")}</button></div></div></form></section>`
     );
   }
   function materialEditor(id) {
@@ -916,7 +922,9 @@
     document.querySelector(".brand").href = isManager() ? "#gestor" : "#inicio";
     document.querySelector("#nav").innerHTML = navHtml(isManager() ? adminNavigation : navigation);
     document.querySelector(".sidebar-label").textContent = isManager() ? "GESTÃO ACADÊMICA" : "APRENDA NO SEU RITMO";
-    document.querySelector(".breadcrumb > span:nth-child(2)").textContent = isManager() ? "Gestão acadêmica" : "Espaço de estudo";
+    const breadcrumbParent = document.querySelector("#breadcrumb-parent");
+    breadcrumbParent.textContent = isManager() ? "Gestão acadêmica" : "Espaço de estudo";
+    breadcrumbParent.href = isManager() ? "#gestor" : "#inicio";
     document.querySelector("#breadcrumb").textContent =
       labels[name] || "Espaço de estudo";
     const a = account();
@@ -1011,6 +1019,7 @@
           throw Error(
             "E-mail ou senha não conferem com uma conta cadastrada.",
           );
+        a.lastLoginAt = Date.now();
         userId = a.id;
       }
       save();
@@ -1275,6 +1284,23 @@
     }
     if (form.id === "auth-form") {
       await authSubmit(form, data);
+      return;
+    }
+    if (form.id === "password-form") {
+      const current = String(data.get("currentPassword") || "");
+      const next = String(data.get("newPassword") || "");
+      const confirmation = String(data.get("confirmation") || "");
+      const a = account();
+      if (!a) return;
+      if ((await derive(current, a.salt)) !== a.hash) return formError("A senha atual não confere.");
+      if (next.length < 8) return formError("Use uma senha com pelo menos 8 caracteres.");
+      if (next !== confirmation) return formError("A confirmação deve ser igual à nova senha.");
+      const salt = Array.from(crypto.getRandomValues(new Uint8Array(16)));
+      a.salt = salt;
+      a.hash = await derive(next, salt);
+      if (!save()) return;
+      form.reset();
+      toast("Nova senha salva com sucesso.");
       return;
     }
     if (form.id === "filters") {

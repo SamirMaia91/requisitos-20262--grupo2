@@ -334,6 +334,26 @@ nav a.active .icon {
 .breadcrumb {
   color: var(--muted);
 }
+.breadcrumb a {
+  color: inherit;
+  text-decoration: none;
+}
+.breadcrumb a:hover,
+.breadcrumb a:focus-visible {
+  color: var(--ink);
+  text-decoration: underline;
+}
+.exam-actions {
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.exam-actions .danger {
+  margin-left: auto;
+}
+.account-password-card {
+  margin-top: 20px;
+}
 .breadcrumb strong {
   font-weight: 550;
   color: var(--ink);
@@ -1140,13 +1160,17 @@ input[type="radio"] {
   border-color: var(--navy);
 }
 .option.correct {
-  background: #e1e9fa;
-  border-color: #7386ab;
+  background: #e5efff;
+  border-color: #2f65d8;
+  color: #123d9c;
 }
 .option.wrong {
-  background: #ebf1fc;
-  border-color: #7d98ce;
+  background: #fff0f0;
+  border-color: #d9535f;
+  color: #9f2631;
 }
+.option.correct .option-letter { background: #2f65d8; color: #fff; border-color: #2f65d8; }
+.option.wrong .option-letter { background: #d9535f; color: #fff; border-color: #d9535f; }
 .option-annotation {
   display: inline-block;
   border-radius: 4px;
@@ -2535,6 +2559,23 @@ dialog form {
   }
   .form-actions .primary {
     width: 100%;
+  }
+  .exam-actions {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .exam-actions button {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 10px 7px;
+    font-size: 10px;
+  }
+  .exam-actions .primary {
+    width: auto;
+  }
+  .exam-actions .danger {
+    margin-left: 0;
   }
   .result-hero {
     padding: 23px 20px;
