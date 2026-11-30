@@ -12,6 +12,18 @@ Projeto acadêmico de Requisitos e Modelagem de Sistemas · Análise e Desenvolv
 
 **[Apresentação HTML](https://enade-grupo2-previa.netlify.app/pitch/)** · **[Slides em PDF](https://enade-grupo2-previa.netlify.app/pitch/Pitch-ENADE.pdf)**
 
+## Documentação do projeto
+
+| Documento | Conteúdo |
+| --- | --- |
+| [Índice dos artefatos](Requisitos/Artefatos/SistemaApoioENADE/README.md) | Entregas e caminhos de leitura. |
+| [Documento de Visão](Requisitos/Artefatos/SistemaApoioENADE/DocumentoDeVisao.md) | Problema, público, necessidades e escopo. |
+| [Especificação — SRS](Requisitos/Artefatos/SistemaApoioENADE/SRS.md) | Interfaces, dados, regras e limites da solução. |
+| [Casos de uso](Requisitos/Artefatos/SistemaApoioENADE/CasosDeUso.md) | Fluxos do Aluno e do Gestor Acadêmico. |
+| [Diagramas UML](Requisitos/Artefatos/SistemaApoioENADE/UML/README.md) | Diagramas em SVG e fontes editáveis. |
+| [Rastreabilidade](Requisitos/Artefatos/SistemaApoioENADE/Rastreabilidade.md) | Necessidades, requisitos, regras e telas. |
+| [Guia do protótipo](Requisitos/Artefatos/SistemaApoioENADE/Prototipos/README.md) | Execução, código e funcionalidades. |
+
 ## Dois perfis, áreas próprias
 
 | Aluno | Gestor Acadêmico |
@@ -34,18 +46,6 @@ Ambos possuem **Minha conta**, com alteração de senha, saída e exclusão da p
 
 A confirmação de e-mail é uma simulação: nenhum e-mail é enviado. Contas, atividades e anexos ficam no navegador, sem sincronização entre dispositivos. Simulados compostos apenas por PDFs oferecem consulta da prova e do gabarito, sem extração automática das questões ou cálculo de nota.
 
-## Documentação do projeto
-
-| Documento | Conteúdo |
-| --- | --- |
-| [Índice dos artefatos](Requisitos/Artefatos/SistemaApoioENADE/README.md) | Entregas e caminhos de leitura. |
-| [Documento de Visão](Requisitos/Artefatos/SistemaApoioENADE/DocumentoDeVisao.md) | Problema, público, necessidades e escopo. |
-| [Especificação — SRS](Requisitos/Artefatos/SistemaApoioENADE/SRS.md) | Interfaces, dados, regras e limites da solução. |
-| [Casos de uso](Requisitos/Artefatos/SistemaApoioENADE/CasosDeUso.md) | Fluxos do Aluno e do Gestor Acadêmico. |
-| [Diagramas UML](Requisitos/Artefatos/SistemaApoioENADE/UML/README.md) | Diagramas em SVG e fontes editáveis. |
-| [Rastreabilidade](Requisitos/Artefatos/SistemaApoioENADE/Rastreabilidade.md) | Necessidades, requisitos, regras e telas. |
-| [Guia do protótipo](Requisitos/Artefatos/SistemaApoioENADE/Prototipos/README.md) | Execução, código e funcionalidades. |
-
 ## Organização do repositório
 
 | Pasta | Finalidade |
@@ -56,7 +56,7 @@ A confirmação de e-mail é uma simulação: nenhum e-mail é enviado. Contas, 
 | [GestaoConfiguracao](GestaoConfiguracao/README.md) | Referências de configuração e materiais das turmas. |
 | [Pitch](Pitch/README.md) | Apresentação final em HTML e PDF. |
 | [scripts](scripts/README.md) | Verificação e preparação da publicação. |
-| images | Capa e imagens de apoio. |
+| [images](images/) | Capa e imagens de apoio. |
 
 ## Executar e preparar a publicação
 
