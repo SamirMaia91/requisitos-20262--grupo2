@@ -204,7 +204,7 @@ A IA pode ajudar a entrevistar de forma estruturada, sugerir perguntas, identifi
 
 **Exemplo de instrução ao Codex:**
 
-> Leia `Requisitos/Elicitacao/VisaoDemanda.md`, `Requisitos/Artefatos/Templates/template-visao-demanda.md` e a VD da demanda em `<caminho-da-demanda>/VisaoDemanda.md` (substitua pelo caminho real do arquivo). Revise a VD sem editar arquivos nem alterar requisitos confirmados. Identifique lacunas, contradições, IDs inválidos e referências quebradas. Apresente os achados sustentados pelos documentos separadamente das sugestões e incertezas. Não invente informações nem marque a VD como validada.
+> Leia `Requisitos/Guias/VisaoDemanda.md`, `Requisitos/Artefatos/Templates/template-visao-demanda.md` e a VD da demanda em `<caminho-da-demanda>/VisaoDemanda.md` (substitua pelo caminho real do arquivo). Revise a VD sem editar arquivos nem alterar requisitos confirmados. Identifique lacunas, contradições, IDs inválidos e referências quebradas. Apresente os achados sustentados pelos documentos separadamente das sugestões e incertezas. Não invente informações nem marque a VD como validada.
 
 ## Ferramentas e artefatos
 

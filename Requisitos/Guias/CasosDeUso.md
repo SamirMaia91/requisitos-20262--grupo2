@@ -421,7 +421,7 @@ No passo P8 o ator seleciona a opção “Dados Básicos” e o sistema estende 
 
 * Glossário
 * Protótipo
-* [Visão da demanda](../Elicitacao/VisaoDemanda.md)
+* [Visão da demanda](VisaoDemanda.md)
 
 ## Exemplos
 

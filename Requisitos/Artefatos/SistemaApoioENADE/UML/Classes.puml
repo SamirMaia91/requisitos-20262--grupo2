@@ -51,13 +51,14 @@ class "Usuário" as Usuario {
  email : Texto
  hashSenha : Texto
  salSenha : Texto
- perfil : Estudante ou Administrador
+ perfil : Aluno ou Gestor Acadêmico
+ curso : Texto [somente Aluno]
 }
 class "Questão" as Questao {
  id : UUID
  versão : Inteiro
- ano, curso, componente, tema
- número original, prova, gabarito
+ título, tema, origem
+ ano, curso, prova, gabarito [origem externa]
  enunciado, comentário
  situação : Rascunho, Publicada ou Arquivada
 }
@@ -96,29 +97,42 @@ class "Anexo" as Anexo {
  tipo : MIME
  tamanho : Bytes
 }
-class "Mensagem" as Msg {
+class "Dúvida" as Msg {
  id : UUID
  texto : Texto
  data : DataHora
- situação : Visível ou Oculta
+ contexto : Fotografia [0..1]
+ resposta marcada : A..E [0..1]
 }
-class "Denúncia" as Den {
- id : UUID
- motivo : Texto
- estado : Aguardando análise ou Analisada
- decisão, justificativa, data da decisão
+class "Resposta à dúvida" as Reply {
+ texto : Texto
+ data : DataHora
+}
+class "Simulado publicado" as Exam {
+ título : Texto
+ duração : Minutos
+ publicadoEm : DataHora
+ questões ou PDFs
 }
 Usuario "1" -- "0..*" Tentativa : realiza
 Usuario "1" -- "0..*" Msg : publica
-Usuario "1" -- "0..*" Den : registra
-Usuario "0..1" -- "0..*" Den : decide {administrador}
-Usuario "0..1" -- "0..*" Material : mantém {administrador}
+Usuario "1" -- "0..*" Reply : responde {Gestor Acadêmico}
+Usuario "1" -- "0..*" Exam : publica {Gestor Acadêmico}
+Usuario "0..1" -- "0..*" Material : mantém {Gestor Acadêmico}
 Material "1" *-- "0..1" Anexo : arquivo
 Questao "1" *-- "5" Alt : alternativas
-Questao "1" -- "0..*" Msg : discussão
-Msg "1" -- "0..*" Den : sinalizações
+Questao "0..1" -- "0..*" Msg : contexto
+Msg "1" *-- "0..*" Reply : respostas
+class "Questão do simulado" as ExamItem {
+ ordem : Inteiro
+ fotografia da questão e gabarito
+}
+Exam "1" *-- "0..*" ExamItem : questões
+ExamItem "0..*" --> "0..1" Questao : origem
+Exam "0..1" -- "0..*" Tentativa : origem
+Exam "1" *-- "0..2" Anexo : prova e gabarito
 Tentativa "1" *-- "1..*" Item : itens
-Item "0..*" --> "1" Questao : referência
+Item "0..*" --> "0..1" Questao : referência
 Item "1" *-- "0..1" Resposta : seleção
 note bottom of Material
 Uma origem por material:

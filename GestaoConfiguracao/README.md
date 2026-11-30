@@ -1,9 +1,14 @@
-# Gestão do trabalho
+# Gestão de configuração — materiais de apoio
 
-O calendário adotado segue os enunciados das atividades: M1/Sprint 1 de 20/10 a 02/11/2026; M2/Sprint 2 de 03/11 a 23/11/2026.
+Esta pasta preserva orientações da disciplina e referências das turmas. A documentação vigente do ENADE está em [Sistema de Apoio ao ENADE](../Requisitos/Artefatos/SistemaApoioENADE/README.md).
 
-As pastas de turmas, planos de ensino e [tutorial de GitHub Projects](TUTORIAL_GITHUB_PROJECTS.md) são referências de apoio. Suas cópias históricas podem conter calendários de outras turmas; servem como referência de configuração.
+| Conteúdo | Finalidade |
+| --- | --- |
+| [Tutorial de GitHub Projects](TUTORIAL_GITHUB_PROJECTS.md) | Orientações de organização do trabalho. |
+| T1193-16(17) e T193-71(72) | Planos, entregas e scripts de referência das turmas. |
+| image | Imagens utilizadas pelo tutorial. |
+| lapis-setup.zip | Pacote de apoio original. |
 
-Os arquivos `issues_github.json` oferecem definições de trabalho para importação. Antes de executar scripts, confira os issues existentes para evitar duplicação. A versão corrente das definições usa o domínio ENADE e separa documentação concluível de atividades que exigem participação externa.
+Os calendários e exemplos desses materiais podem pertencer a outras turmas. Antes de executar scripts de importação, confira as tarefas existentes para evitar duplicação.
 
-Uma tarefa documental é encerrada quando o artefato correspondente foi publicado e conferido.
+[Voltar ao início](../README.md)

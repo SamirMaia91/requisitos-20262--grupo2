@@ -45,7 +45,7 @@ title Componentes · responsabilidades do sistema
 skinparam componentStyle uml2
 skinparam linetype polyline
 package "Interface web" {
- [Área administrativa] as ADM
+ [Área do Gestor Acadêmico] as ADM
  [Área de estudo] as EST
  ADM -[hidden]right-> EST
 }
@@ -53,7 +53,7 @@ package "Serviços da aplicação proposta" {
  [Gestão de conteúdos] as GEST #D5E9FF
  [Catálogo] as CAT #D5E9FF
  [Avaliação e desempenho] as AVAL
- [Discussão e moderação] as MOD
+ [Dúvidas e respostas] as MOD
  GEST .right.> CAT : atualiza catálogo
  CAT -[hidden]right-> AVAL
  AVAL -[hidden]right-> MOD
@@ -64,9 +64,11 @@ package "Persistência" {
  FILES -[hidden]right-> DADOS
 }
 ADM .down.> GEST : cadastra e publica
+ADM .down.> MOD : responde e exporta
+ADM .down.> AVAL : painel e relatório Excel
 EST .down.> CAT : busca por filtros
 EST .down.> AVAL : pratica e acompanha
-EST .down.> MOD : discute e sinaliza
+EST .down.> MOD : envia dúvidas
 GEST .down.> FILES : salva arquivo
 CAT .down.> FILES : recupera anexo
 CAT .down.> DADOS : consulta metadados

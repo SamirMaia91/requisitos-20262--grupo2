@@ -12,7 +12,7 @@
 > - Registre dúvidas como **A definir**, com responsável. Propostas elaboradas com apoio de IA devem ser revisadas antes de serem consideradas validadas.
 > - Se uma seção não se aplicar, indique **Não se aplica** com justificativa breve. Não há quantidade mínima de personas ou diagramas.
 > - As orientações de integração com o processo e com IA pertencem ao template e ao guia de elaboração; remova-as da VD preenchida.
-> - Utilize o [guia LAPIS de elaboração da visão](../../Elicitacao/VisaoDemanda.md), quando este template estiver na pasta `Requisitos/Artefatos/Templates/`.
+> - Utilize o [guia LAPIS de elaboração da visão](../../Guias/VisaoDemanda.md), quando este template estiver na pasta `Requisitos/Artefatos/Templates/`.
 > - Mapas de histórias, diagramas de casos de uso e protótipos podem ajudar a comunicar o escopo; use-os quando agregarem clareza, sem transformar a VD em documento de arquitetura.
 
 ## Identificação e Histórico

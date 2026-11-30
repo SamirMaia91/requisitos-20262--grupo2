@@ -1,44 +1,79 @@
-# Sistema de Apoio ao ENADE
+# Espaço de estudo ENADE
 
-[![Capa do Sistema de Apoio ao ENADE, com o símbolo do projeto e a interface do protótipo](images/capa-enade.png)](https://enade-grupo2-previa.netlify.app)
+[![Espaço de estudo ENADE](images/capa-enade.png)](https://enade-grupo2-previa.netlify.app/)
 
-Projeto acadêmico de **Requisitos e Modelagem de Sistemas**, curso de Análise e Desenvolvimento de Sistemas, **Universidade de Fortaleza (UNIFOR) — Grupo 2 — 2026.2**.
+Uma plataforma para **praticar questões, realizar simulados e acompanhar a aprendizagem**, com apoio do **Gestor Acadêmico**.
 
-O **Aluno** pratica questões, revisa o gabarito e envia dúvidas sobre a própria tentativa. O **Gestor Acadêmico** publica simulados e materiais, acompanha o desempenho e responde com o contexto da questão.
+Projeto acadêmico de Requisitos e Modelagem de Sistemas · Análise e Desenvolvimento de Sistemas · **UNIFOR — Grupo 2 — 2026.2**.
 
-**[Abrir o protótipo público — sem instalação](https://enade-grupo2-previa.netlify.app)**
+**[Abrir protótipo](https://enade-grupo2-previa.netlify.app/)**
 
 ## Pitch final
 
-[Slides em PDF](https://enade-grupo2-previa.netlify.app/pitch/Pitch-ENADE.pdf) · [Apresentação em HTML](https://enade-grupo2-previa.netlify.app/pitch/)
+**[Apresentação HTML](https://enade-grupo2-previa.netlify.app/pitch/)** · **[Slides em PDF](https://enade-grupo2-previa.netlify.app/pitch/Pitch-ENADE.pdf)**
 
-## Acessos principais
+## Dois perfis, áreas próprias
 
-| Leitura | Conteúdo |
+| Aluno | Gestor Acadêmico |
 | --- | --- |
-| [Índice dos artefatos](Requisitos/Artefatos/SistemaApoioENADE/README.md) | Entregas organizadas por P1 e P2 |
-| [Documento de Visão](Requisitos/Artefatos/SistemaApoioENADE/DocumentoDeVisao.md) | Problema, público, escopo e limites |
-| [SRS](Requisitos/Artefatos/SistemaApoioENADE/SRS.md) | Especificação detalhada do produto |
-| [Diagramas UML](Requisitos/Artefatos/SistemaApoioENADE/UML/README.md) | Casos de uso, classes, sequência, atividades, componentes e implantação |
-| [Protótipo navegável](Requisitos/Artefatos/SistemaApoioENADE/Prototipos/README.md) | Como abrir e avaliar a interface |
+| Consultar o banco por filtros e responder às questões. | Criar questões manualmente ou com origem identificada. |
+| Realizar simulados e revisar o gabarito comentado. | Criar, publicar, editar e excluir simulados; anexar prova e gabarito em PDF. |
+| Acompanhar acertos, erros e desempenho por tema. | Consultar indicadores acadêmicos e exportar relatório Excel. |
+| Encontrar materiais de estudo por tema. | Publicar, atualizar e arquivar materiais de estudo. |
+| Enviar dúvidas gerais ou vinculadas à questão respondida. | Responder às dúvidas com o contexto da questão e gerar relatório Excel. |
 
-## Avaliar o protótipo
+Ambos possuem **Minha conta**, com alteração de senha, saída e exclusão da própria conta. O Aluno informa seu **curso no cadastro** e consulta essa informação abaixo do perfil. As áreas sinalizam novidades e atualizam os indicadores após a leitura.
 
-1. Cadastre-se como **Aluno**, confirme o aviso de verificação simulada e entre. Em **Banco de questões**, selecione o ano **2021**, clique em **Aplicar filtros**, escolha uma questão e responda.
-2. Na **Correção comentada**, confira o gabarito, o comentário e o link da prova.
-3. Em **Meu desempenho**, veja as estatísticas do banco de questões, dos simulados concluídos e o resultado por tema.
-4. Entre como **Gestor Acadêmico** para consultar o painel e publicar um arquivo em **Materiais de estudo → Novo material**. Depois, entre como **Aluno** no mesmo navegador e confira o download em **Materiais de estudo**.
+## Experimente o protótipo
 
-Mais detalhes em [Guia do protótipo](Requisitos/Artefatos/SistemaApoioENADE/Prototipos/README.md) e [capturas](Requisitos/Artefatos/SistemaApoioENADE/Prototipos/Wireframes.md).
+1. Abra o protótipo e escolha **Criar uma conta**. Selecione **Aluno** ou **Gestor Acadêmico**.
+2. Preencha os dados — incluindo o curso, para Aluno — e confirme o aviso de verificação simulada de e-mail com **OK**.
+3. Como **Aluno**, aplique os filtros no **Banco de questões**, responda e confira a correção. Use **Discutir** para enviar uma dúvida com sua resposta e o gabarito.
+4. Como **Gestor Acadêmico**, publique uma questão, um material ou um simulado. Consulte **Dúvidas dos alunos** para responder e **Painel acadêmico** para acompanhar os indicadores.
+5. Alterne entre as contas no **mesmo navegador e endereço do site** para demonstrar as publicações e respostas.
 
-A seleção inicial contém oito adaptações textuais de questões reais de Formação Geral e Componente Específico do ENADE, com prova, número e gabarito conferidos. As [fontes e os limites editoriais](Requisitos/Artefatos/SistemaApoioENADE/Prototipos/ConteudoEFontes.md) estão documentados. Não há contas ou resultados de participantes pré-cadastrados; os indicadores são calculados com as respostas feitas no navegador.
+A confirmação de e-mail é uma simulação: nenhum e-mail é enviado. Contas, atividades e anexos ficam no navegador, sem sincronização entre dispositivos. Simulados compostos apenas por PDFs oferecem consulta da prova e do gabarito, sem extração automática das questões ou cálculo de nota.
 
-Como alternativa local, baixe o repositório e abra [index.html](Requisitos/Artefatos/SistemaApoioENADE/Prototipos/index.html), mantendo seus arquivos e assets juntos. A versão pública HTTPS é a referência para avaliação de todos os fluxos.
+## Documentação do projeto
 
-## Organização
+| Documento | Conteúdo |
+| --- | --- |
+| [Índice dos artefatos](Requisitos/Artefatos/SistemaApoioENADE/README.md) | Entregas e caminhos de leitura. |
+| [Documento de Visão](Requisitos/Artefatos/SistemaApoioENADE/DocumentoDeVisao.md) | Problema, público, necessidades e escopo. |
+| [Especificação — SRS](Requisitos/Artefatos/SistemaApoioENADE/SRS.md) | Interfaces, dados, regras e limites da solução. |
+| [Casos de uso](Requisitos/Artefatos/SistemaApoioENADE/CasosDeUso.md) | Fluxos do Aluno e do Gestor Acadêmico. |
+| [Diagramas UML](Requisitos/Artefatos/SistemaApoioENADE/UML/README.md) | Diagramas em SVG e fontes editáveis. |
+| [Rastreabilidade](Requisitos/Artefatos/SistemaApoioENADE/Rastreabilidade.md) | Necessidades, requisitos, regras e telas. |
+| [Guia do protótipo](Requisitos/Artefatos/SistemaApoioENADE/Prototipos/README.md) | Execução, código e funcionalidades. |
 
-- Requisitos/Artefatos/SistemaApoioENADE: documentação vigente, UML e protótipo.
-- Requisitos/Artefatos/Templates e guias de Requisitos: apoio metodológico, separado das entregas preenchidas.
-- GestaoConfiguracao: materiais de configuração e orientações de turmas.
+## Organização do repositório
 
-Para verificar integridade documental e lógica do protótipo, execute: **node scripts/check.mjs**. Os limites dos testes estão registrados na documentação técnica.
+| Pasta | Finalidade |
+| --- | --- |
+| [Requisitos/Artefatos/SistemaApoioENADE](Requisitos/Artefatos/SistemaApoioENADE/README.md) | Documentação preenchida, UML e protótipo. |
+| [Requisitos/Guias](Requisitos/Guias/README.md) | Guias da disciplina, separados das entregas. |
+| [Requisitos/Artefatos/Templates](Requisitos/Artefatos/Templates/README.md) | Modelos de documentos. |
+| [GestaoConfiguracao](GestaoConfiguracao/README.md) | Referências de configuração e materiais das turmas. |
+| [Pitch](Pitch/README.md) | Apresentação final em HTML e PDF. |
+| [scripts](scripts/README.md) | Verificação e preparação da publicação. |
+| images | Capa e imagens de apoio. |
+
+## Executar e preparar a publicação
+
+Para a versão local, baixe o repositório e abra `Requisitos/Artefatos/SistemaApoioENADE/Prototipos/index.html`, mantendo a pasta completa. A versão HTTPS pública é a referência para avaliação.
+
+Com Node.js disponível, execute na raiz:
+
+```sh
+node scripts/check.mjs
+node scripts/build-netlify.mjs
+```
+
+O segundo comando prepara `dist/` com **protótipo e pitch**. A distribuição é gerada e não deve ser versionada. Consulte as [instruções de publicação](Requisitos/Artefatos/SistemaApoioENADE/Prototipos/Publicacao.md).
+
+## Equipe
+
+Mário Gonçalves<br>
+Ana Gabriella<br>
+Samir Figueiredo<br>
+Maria Fabielen

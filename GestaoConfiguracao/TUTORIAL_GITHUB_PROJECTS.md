@@ -231,7 +231,7 @@ Colunas recomendadas (campo `Status`):
 - `Em Revisão`
 - `Concluído`
 
-![Imagem GITHUB Project](./image/TUTORIAL_GITHUB_PROJECTS/1776018798953.png?version%3D1776039825899)
+![Imagem GITHUB Project](./image/TUTORIAL_GITHUB_PROJECTS/1776018798953.png)
 
 ---
 

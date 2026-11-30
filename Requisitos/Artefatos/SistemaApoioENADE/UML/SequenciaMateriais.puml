@@ -43,12 +43,12 @@ skinparam activityStartColor #004AF7
 skinparam activityEndColor #132190
 title Cadastro e consulta de materiais · UC-10 e UC-11
 hide footbox
-actor Administrador as A
+actor "Gestor Acadêmico" as A
 boundary "Interface web" as UI
 control "Gestão de conteúdos" as G
 control "Catálogo" as C
 database "Dados e anexos" as DB
-actor Estudante as E
+actor Aluno as E
 A -> UI : abre Materiais e escolhe Novo material
 A -> UI : informa título, tema, descrição, arquivo e situação
 UI -> G : solicita salvar
@@ -73,7 +73,7 @@ UI -> C : solicita materiais publicados
 C -> DB : recupera registros do tema
 DB --> C : lista de materiais
 C --> UI : apresenta a lista
-opt estudante seleciona um material anexado
+opt Aluno seleciona um material anexado
  E -> UI : escolhe Baixar anexo
  UI -> C : solicita o arquivo
  C -> DB : lê anexo de material publicado

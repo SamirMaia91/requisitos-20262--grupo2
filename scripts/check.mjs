@@ -80,7 +80,7 @@ for (const [id, title, actor, , , , , coverage] of data.cases) {
     id + " ausente, duplicado ou divergente na especificação");
   check(caseShapes.filter((m) => m[1] === id && m[2] === title).length === 1,
     id + " ausente, duplicado ou divergente no PlantUML");
-  for (const [role, endpoint] of [["Estudante", "E"], ["Administrador", "A"]])
+  for (const [role, endpoint] of [["Aluno", "E"], ["Gestor Acadêmico", "A"]])
     check(actor.includes(role) === associations.has([endpoint, "U" + id.slice(3)].sort().join("-")),
       id + " diverge do ator " + role);
   const rfIds = ids(coverage, "RF");

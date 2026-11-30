@@ -1,8 +1,8 @@
 # Wireframes e telas de alta fidelidade
 
-Versão 3.1 · 06/11/2026. Telas capturadas do HTML executável, com navegação, componentes, tipografia, cores e estados implementados. Substituem os esquemas de baixa fidelidade da versão anterior.
+Capturas históricas de 06/11/2026, preservadas como referência da evolução visual. A interface vigente deve ser consultada no protótipo público; estas imagens não representam todos os campos atuais.
 
-**[Navegar no protótipo público](https://enade-grupo2-estudo.netlify.app)** · [Identidade visual UNIFOR](IdentidadeVisual.md).
+**[Navegar no protótipo público](https://enade-grupo2-previa.netlify.app)** · [Identidade visual UNIFOR](IdentidadeVisual.md).
 
 ## Mapa das telas
 
@@ -18,12 +18,12 @@ Versão 3.1 · 06/11/2026. Telas capturadas do HTML executável, com navegação
 | Correção | UC-05 | [Resultado e referências](capturas/08-correcao.png) |
 | Desempenho | UC-06 | [Indicadores e tabela por tema](capturas/09-desempenho.png) |
 | Materiais de estudo | UC-11 | [Biblioteca e fontes](capturas/10-materiais.png) |
-| Curadoria de questões | UC-08 | [Lista e ações](capturas/11-curadoria.png) |
+| Banco de questões (versão anterior) | UC-08 | [Lista e ações](capturas/11-curadoria.png) |
 | Edição de questão | UC-08 | [Campos, gabarito e conferência](capturas/12-editar-questao.png) |
-| Curadoria de materiais | UC-10, UC-12 e UC-13 | [Lista e ações](capturas/13-curadoria-materiais.png) |
+| Gestão de materiais (versão anterior) | UC-10, UC-12 e UC-13 | [Lista e ações](capturas/13-curadoria-materiais.png) |
 | Novo material | UC-10 | [Formulário de anexo](capturas/14-editar-material.png) |
 
-UC-07 e UC-09 são avaliados pelas telas de discussão e moderação no protótipo. Não há mensagens de participantes pré-cadastradas para preencher essas telas.
+UC-07 e UC-09 são avaliados nas telas Minhas dúvidas e Dúvidas dos alunos do protótipo atual. Não há mensagens de participantes pré-cadastradas para preencher essas telas.
 
 ## Comportamento visual
 

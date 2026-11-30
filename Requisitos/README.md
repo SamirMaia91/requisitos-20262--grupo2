@@ -1,5 +1,13 @@
-# Engenharia de requisitos
+# Requisitos e modelagem
 
-A documentação preenchida do Grupo 2 está em [Sistema de Apoio ao ENADE](Artefatos/SistemaApoioENADE/README.md).
+**[Documentação do Espaço de estudo ENADE](Artefatos/SistemaApoioENADE/README.md)** — entregas preenchidas do Grupo 2.
 
-Os [templates](Artefatos/Templates/README.md) e os guias de [visão](Elicitacao/VisaoDemanda.md), [casos de uso](Especifica%C3%A7%C3%A3o%20de%20Casos%20de%20Uso/Casos%20de%20Usos.md), [regras de negócio](Especifica%C3%A7%C3%A3o%20de%20Regra%20de%20Negocio/EspecificacaoRegraNegocio.md) e [requisitos não funcionais](Requisitos%20N%C3%A3o%20Funcionais/Especificando%20Requisitos%20N%C3%A3o%20Funcionais.md) são materiais de apoio. Não representam especificação aprovada do projeto.
+| Pasta | Como usar |
+| --- | --- |
+| [Artefatos/SistemaApoioENADE](Artefatos/SistemaApoioENADE/README.md) | Consultar requisitos, casos de uso, diagramas e protótipo. |
+| [Guias](Guias/README.md) | Consultar orientações metodológicas da disciplina. |
+| [Artefatos/Templates](Artefatos/Templates/README.md) | Usar modelos como ponto de partida. |
+
+Os exemplos dos guias e templates são materiais de apoio; não definem os perfis ou funcionalidades do ENADE. A especificação vigente possui somente **Aluno** e **Gestor Acadêmico**.
+
+[Voltar ao início](../README.md)

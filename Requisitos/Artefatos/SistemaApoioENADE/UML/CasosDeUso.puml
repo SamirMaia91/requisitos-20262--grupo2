@@ -41,41 +41,47 @@ skinparam activityDiamondBackgroundColor #F4F8FE
 skinparam activityDiamondBorderColor #7096D6
 skinparam activityStartColor #004AF7
 skinparam activityEndColor #132190
-title Ações do estudante e do administrador
+title Aluno e Gestor Acadêmico
 left to right direction
-actor "AT-01\nEstudante" as E
-actor "AT-02\nAdministrador" as A
+actor "AT-01\nAluno" as E
+actor "AT-02\nGestor Acadêmico" as A
 rectangle "Sistema de Apoio ao ENADE" {
+ package "Acesso e conta" {
+  usecase "UC-01 · Gerenciar acesso e dados da conta" as U01
+ }
  package "Estudo e acompanhamento" {
   usecase "UC-02 · Consultar banco de questões" as U02
   usecase "UC-03 · Praticar questão" as U03
   usecase "UC-04 · Realizar simulado cronometrado" as U04
   usecase "UC-05 · Consultar correção comentada" as U05
   usecase "UC-06 · Consultar desempenho" as U06
-  usecase "UC-07 · Discutir uma questão" as U07
-  usecase "UC-11 · Consultar materiais de estudo" as U11 #D5E9FF
+  usecase "UC-07 · Enviar e acompanhar dúvidas" as U07
+  usecase "UC-11 · Consultar materiais de estudo" as U11
  }
- usecase "UC-01 · Gerenciar acesso e dados da conta" as U01
- package "Gestão de conteúdos e moderação" {
+ package "Gestão acadêmica" {
   usecase "UC-08 · Gerenciar questões" as U08
-  usecase "UC-10 · Cadastrar material de estudo" as U10 #D5E9FF
+  usecase "UC-09 · Responder dúvidas e exportar relatório" as U09
+  usecase "UC-10 · Cadastrar material de estudo" as U10
   usecase "UC-12 · Atualizar e arquivar material de estudo" as U12
   usecase "UC-13 · Excluir material de estudo" as U13
-  usecase "UC-09 · Moderar discussão" as U09
+  usecase "UC-14 · Gerenciar simulados publicados" as U14
+  usecase "UC-15 · Consultar painel acadêmico" as U15
  }
 }
+E -- U01
+U01 -- A
 E -- U02
 E -- U03
 E -- U04
 E -- U05
 E -- U06
 E -- U07
-E -- U11
-E -- U01
-U01 -- A
 U08 -- A
+U09 -- A
 U10 -- A
+E -- U11
 U12 -- A
 U13 -- A
-U09 -- A
+U14 -- A
+U15 -- A
 @enduml

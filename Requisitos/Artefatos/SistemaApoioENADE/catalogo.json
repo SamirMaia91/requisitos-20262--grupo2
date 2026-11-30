@@ -1,6 +1,6 @@
 {
-  "version": "2.2",
-  "date": "2026-11-06",
+  "version": "3.0",
+  "date": "2026-11-30",
   "needs": [
     [
       "NEC-01",
@@ -18,11 +18,11 @@
       "NEC-03",
       "Compreender respostas e acompanhar desempenho por tema",
       "FON-01",
-      "RF-06, RF-07"
+      "RF-06, RF-07, RF-14"
     ],
     [
       "NEC-04",
-      "Discutir dúvidas por questão com organização e moderação",
+      "Enviar dúvidas e acompanhar as respostas do Gestor Acadêmico",
       "FON-01",
       "RF-08, RF-10"
     ],
@@ -46,21 +46,21 @@
     ],
     [
       "NEC-08",
-      "Manter questões e materiais identificados, atualizados e disponíveis para consulta",
+      "Publicar e manter questões, simulados e materiais de estudo",
       "FON-01, FON-04",
-      "RF-09"
+      "RF-09, RF-13"
     ]
   ],
   "rf": [
     [
       "RF-01",
       "Cadastrar e autenticar usuários",
-      "Permitir cadastro com nome, e-mail e senha, entrada e saída de sessão. Atribuir estudante por padrão; conceder administração somente por responsável autorizado.",
+      "Permitir escolher Aluno ou Gestor Acadêmico no cadastro, informar nome, e-mail e senha e confirmar a senha. No protótipo, a confirmação de e-mail é simulada por um aviso com botão OK; nenhum e-mail é enviado. Ao confirmar, liberar a conta e a área do perfil selecionado. Somente Aluno deve informar seu curso; o campo não aparece para Gestor Acadêmico.",
       "NEC-05",
       "UC-01",
       "RN-01",
       "Alta",
-      "Cadastro válido cria conta sem privilégio administrativo; acesso inválido não abre sessão; saída invalida a sessão."
+      "Os dois perfis possuem cadastro e login. O menu aparece somente após autenticação. Mostrar/ocultar funciona nos campos de senha e confirmação. A primeira entrada usa saudação diferente do retorno. O curso é obrigatório e fica visível abaixo do perfil em Minha conta, sem formulário de edição."
     ],
     [
       "RF-02",
@@ -105,52 +105,52 @@
     [
       "RF-06",
       "Consultar correção e gabarito comentado",
-      "Após o envio de prática ou encerramento de simulado, exibir alternativa selecionada, resposta correta, justificativa revisada e referência da questão.",
+      "Após a conclusão, mostrar a alternativa marcada, a correta em azul, a incorreta marcada em vermelho e o comentário do gabarito. Questões de origem externa conservam links da prova e do gabarito; questões autorais mostram sua identificação sem fontes fictícias.",
       "NEC-03",
       "UC-05",
       "RN-03, RN-06, RN-07",
       "Alta",
-      "Antes do encerramento do simulado, não revelar gabarito; depois, apresentar correção inclusive das questões em branco."
+      "Não revelar gabarito de simulado em andamento. Preservar a versão respondida e oferecer Discutir com o contexto da tentativa."
     ],
     [
       "RF-07",
       "Acompanhar desempenho",
-      "Apresentar histórico pessoal de tentativas concluídas, acertos, erros, omissões e percentual global e por tema, com representação gráfica e tabela equivalente.",
+      "Exibir estatísticas pessoais das práticas e dos simulados objetivos concluídos, com acertos, erros, omissões e aproveitamento por tema.",
       "NEC-03",
       "UC-06",
       "RN-07, RN-08",
       "Alta",
-      "Sem tentativas concluídas, não inventar notas; agregações usam somente resultados do próprio estudante e denominador explicitado."
+      "Usar somente tentativas concluídas do Aluno. Sem resultados, exibir ausência de dados. Simulados apenas em PDF não recebem pontuação automática."
     ],
     [
       "RF-08",
-      "Participar da discussão da questão",
-      "Permitir publicar e consultar mensagens de texto ligadas a uma questão; oferecer denúncia de conteúdo inadequado.",
+      "Enviar e acompanhar dúvidas",
+      "Permitir ao Aluno enviar uma dúvida geral em Minhas dúvidas ou usar Discutir após uma questão. Associar a dúvida específica à fotografia do enunciado, alternativas, gabarito, comentário e resposta marcada.",
       "NEC-04",
       "UC-07",
       "RN-09",
       "Média",
-      "Mensagem vazia ou acima de 2000 caracteres é rejeitada; manter autoria e data; denúncia gera registro para moderação."
+      "Preservar autoria, data e contexto. O Aluno consulta suas próprias dúvidas e respostas do Gestor Acadêmico. Indicadores de novidade são atualizados ao visualizar o conteúdo."
     ],
     [
       "RF-09",
-      "Gerenciar conteúdos de estudo",
-      "Permitir ao administrador gerenciar questões e cadastrar, editar, publicar ou arquivar materiais de estudo. Um novo material requer título, tema, descrição, arquivo e situação. Referências externas já incluídas no catálogo conservam o link de origem. Permitir exclusão confirmada de materiais, com remoção do registro e do anexo associado.",
+      "Gerenciar questões e materiais",
+      "Oferecer áreas separadas de Banco de questões e Materiais de estudo ao Gestor Acadêmico. No banco, escolher criação manual ou questão com origem identificada. Nos materiais, cadastrar título, tema, descrição, arquivo e situação; permitir editar, arquivar e excluir com confirmação.",
       "NEC-07, NEC-08",
       "UC-08, UC-10, UC-12, UC-13",
       "RN-01, RN-02, RN-03, RN-10",
       "Alta",
-      "Somente o administrador altera o catálogo. Questões incompletas ficam em rascunho. Materiais novos exigem arquivo válido. Materiais publicados aparecem na biblioteca e materiais arquivados saem da consulta. A exclusão confirmada remove o registro e o arquivo do navegador de avaliação."
+      "Os formulários de questão não pedem componente nem número original. Fontes são exigidas somente para questão com origem identificada. Questões incompletas podem ficar em rascunho; conteúdo publicado aparece ao Aluno. Excluir material remove o anexo correspondente."
     ],
     [
       "RF-10",
-      "Moderar discussões",
-      "Permitir ao administrador analisar denúncias e ocultar mensagens mediante motivo, preservando registro da decisão.",
+      "Responder dúvidas e exportar relatório",
+      "Permitir ao Gestor Acadêmico consultar dúvidas gerais e específicas, visualizar o contexto da tentativa e responder. Limpar e gerar relatório exporta um arquivo Excel (.xlsx) e depois oferece confirmar a limpeza do painel.",
       "NEC-04",
       "UC-09",
       "RN-01, RN-09",
       "Média",
-      "Mensagem ocultada deixa de aparecer no fórum; motivo e responsável ficam registrados para revisão administrativa."
+      "O relatório inclui perguntas, respostas e contexto das questões. Cancelar a limpeza mantém os itens; confirmar arquiva as dúvidas apenas no painel daquele Gestor Acadêmico, preservando o histórico do Aluno."
     ],
     [
       "RF-11",
@@ -160,34 +160,54 @@
       "UC-11",
       "RN-02, RN-10",
       "Média",
-      "O filtro mostra apenas materiais publicados do tema selecionado. O aluno pode baixar o anexo ou abrir a fonte externa identificada. O catálogo informa quando não há resultados."
+      "O filtro mostra apenas materiais publicados do tema selecionado. O Aluno pode baixar o anexo ou abrir a fonte externa identificada. O catálogo informa quando não há resultados."
     ],
     [
       "RF-12",
-      "Gerenciar os próprios dados",
-      "Permitir consultar os dados da conta e solicitar exclusão; informar o efeito sobre tentativas e mensagens antes da confirmação.",
+      "Gerenciar a própria conta",
+      "Exibir nome, e-mail e perfil; permitir alterar a senha mediante a senha atual, sair da conta e excluir a própria conta com confirmação.",
       "NEC-05",
       "UC-01",
       "RN-11",
       "Média",
-      "Solicitação exige sessão válida e confirmação; tratamento de retenção deve ser aprovado antes da operação em produção."
+      "Os dois perfis possuem as mesmas ações. A nova senha requer confirmação e pode ser exibida ou ocultada. A senha anterior deixa de autenticar após a alteração. Cancelar a exclusão preserva a conta."
+    ],
+    [
+      "RF-13",
+      "Criar e gerenciar simulados publicados",
+      "Permitir ao Gestor Acadêmico publicar simulados com questões do banco, questões autorais escritas no próprio formulário ou arquivos PDF de prova e gabarito. Permitir editar e excluir os simulados publicados.",
+      "NEC-08",
+      "UC-14",
+      "RN-01, RN-03, RN-05, RN-08",
+      "Alta",
+      "Criar novo simulado abre um formulário manual: primeiro quantidade e duração, depois título e questões com tema, alternativas, gabarito e comentário. A publicação por PDF não exige selecionar questões do banco. A lista mostra publicação por data e hora, com os mais recentes primeiro."
+    ],
+    [
+      "RF-14",
+      "Consultar painel acadêmico",
+      "Apresentar ao Gestor Acadêmico quantidade de Alunos participantes, atividades concluídas, aproveitamento geral e desempenho por tema. Permitir exportação Excel com as abas Resumo e Por tema, refletindo os mesmos dados do painel.",
+      "NEC-03",
+      "UC-15",
+      "RN-01, RN-07, RN-08",
+      "Alta",
+      "Calcular indicadores a partir das tentativas objetivas concluídas; ausência de atividade não gera resultados fictícios. Exportar não modifica nem limpa os dados; valores e percentuais são células numéricas."
     ]
   ],
   "rules": [
     [
       "RN-01",
       "Perfis e autorização",
-      "Estudantes consultam conteúdo e seus próprios resultados; administradores mantêm conteúdo e moderam mensagens. Autorizações são verificadas no servidor em produção."
+      "Existem somente Aluno e Gestor Acadêmico. O Aluno estuda e acessa seus resultados e dúvidas; o Gestor Acadêmico publica conteúdo, responde dúvidas e acompanha indicadores agregados. O protótipo permite escolher o perfil no cadastro; autenticação e atribuição institucional de permissões dependeriam de um serviço de produção. Curso é obrigatório apenas no cadastro do Aluno e aparece somente para consulta em Minha conta."
     ],
     [
       "RN-02",
       "Identificação e proveniência",
-      "Cada questão registra ID, ano, curso, componente, tema, número original e URLs da prova e do gabarito. Material registra título, tema, descrição, situação e origem, representada por anexo ou referência HTTPS já cadastrada."
+      "Toda questão possui título, tema, enunciado e identificação interna. A questão manual é autoral; a questão de origem identificada também registra ano, curso e links HTTPS da prova e do gabarito. Componente e número original não são campos do formulário. Metadados históricos das questões de referência são preservados. Material possui título, tema, descrição, situação e anexo ou referência HTTPS já cadastrada."
     ],
     [
       "RN-03",
       "Publicação de questões",
-      "Somente questões objetivas com 5 alternativas distintas, uma resposta correta, referência e comentário pedagógico revisado podem ser publicadas. Questões anuladas e discursivas ficam fora da correção automática inicial."
+      "Questões objetivas publicadas têm cinco alternativas distintas, um gabarito e comentário revisado. Origem externa exige links HTTPS da prova e do gabarito. Questões autorais não exigem esses links. Anexar um PDF não converte suas páginas em questões corrigidas automaticamente."
     ],
     [
       "RN-04",
@@ -212,22 +232,22 @@
     [
       "RN-08",
       "Histórico e privacidade",
-      "Somente tentativas concluídas entram nas estatísticas. Cada usuário acessa apenas seu histórico; a versão de questão e gabarito da tentativa não muda com edições futuras."
+      "Somente tentativas concluídas compõem estatísticas. O Aluno consulta seu histórico e suas dúvidas. O Gestor Acadêmico consulta indicadores agregados e o contexto anexado às dúvidas recebidas. Edições de questões e simulados preservam as fotografias de tentativas anteriores."
     ],
     [
       "RN-09",
-      "Discussão e moderação",
-      "Mensagens de 1 a 2000 caracteres, sem interpretação de HTML. Denúncia identifica mensagem e motivo; ocultação exige decisão administrativa registrada."
+      "Dúvidas e respostas",
+      "Mensagens têm de 1 a 2000 caracteres e são exibidas como texto. Uma dúvida específica preserva questão, alternativas, gabarito, comentário e resposta marcada, quando disponível na tentativa. Novas publicações e respostas geram indicadores nas áreas pertinentes; a leitura remove a indicação para aquele perfil. Exportar dúvidas gera Excel; a limpeza posterior exige confirmação e preserva o histórico do Aluno."
     ],
     [
       "RN-10",
       "Materiais e arquivamento",
-      "O catálogo mostra apenas materiais publicados. Novos materiais são cadastrados por anexo e as referências externas existentes usam HTTPS. O protótipo mantém os anexos no navegador. Arquivar uma questão preserva o histórico de tentativas. Arquivar um material retira-o da biblioteca e mantém no histórico da curadoria o cadastro, a origem e a data do arquivamento. O grupo deve usar arquivos próprios ou autorizados para o uso pretendido. A exclusão de material exige confirmação e remove o registro e o arquivo associado."
+      "O catálogo mostra apenas materiais publicados. Novos materiais são cadastrados por anexo e as referências externas existentes usam HTTPS. O protótipo mantém os anexos no navegador. Arquivar uma questão preserva o histórico de tentativas. Arquivar um material retira-o da biblioteca e mantém no histórico da gestão de materiais o cadastro, a origem e a data do arquivamento. O grupo deve usar arquivos próprios ou autorizados para o uso pretendido. A exclusão de material exige confirmação e remove o registro e o arquivo associado."
     ],
     [
       "RN-11",
-      "Exclusão de dados",
-      "Exclusão depende de solicitação confirmada e de política de retenção aprovada. O protótipo oferece apagar todos os dados locais deste navegador; isso não representa exclusão em serviço institucional."
+      "Senha e exclusão da conta",
+      "A mudança de senha exige senha atual e confirmação da nova senha. A exclusão da própria conta exige confirmação e encerra sua sessão; o cancelamento mantém os dados. Os efeitos são restritos ao armazenamento do protótipo no navegador. Não existe ação pública de apagar todas as contas."
     ]
   ],
   "nfr": [
@@ -306,18 +326,19 @@
     [
       "UC-01",
       "Gerenciar acesso e dados da conta",
-      "Estudante; Administrador",
-      "Nenhuma sessão para cadastro/entrada; sessão válida para saída ou exclusão.",
+      "Aluno; Gestor Acadêmico",
+      "Sem sessão para cadastro e entrada; sessão válida para Minha conta.",
       [
-        "Usuário informa dados de cadastro ou credenciais.",
-        "Sistema valida campos, unicidade do e-mail e credenciais.",
-        "Sistema cria conta de estudante ou abre sessão com o perfil existente.",
-        "Usuário pode encerrar sessão ou solicitar exclusão com confirmação."
+        "Usuário seleciona seu perfil e informa nome, e-mail, senha e confirmação. Ao selecionar Aluno, informa também o curso, por sugestão ou digitação.",
+        "Sistema valida os dados e apresenta o aviso de confirmação de e-mail simulada.",
+        "Usuário confirma com OK; sistema libera a conta e abre a área correspondente.",
+        "Em Minha conta, usuário consulta seus dados, altera a senha mediante a atual, sai ou solicita excluir a conta.",
+        "Em Minha conta do Aluno, sistema exibe Curso logo abaixo de Perfil; o restante das ações é mantido."
       ],
       [
-        "E-mail existente: orientar entrada sem criar duplicidade.",
-        "Credenciais inválidas: mensagem genérica e nenhuma sessão.",
-        "Pedido de exclusão: registrar solicitação e condições de retenção; saída invalida sessão."
+        "E-mail já cadastrado ou senha inválida: informar erro sem duplicar conta.",
+        "Senha atual incorreta ou nova senha divergente: não alterar a credencial.",
+        "Exclusão cancelada: manter conta e sessão. Exclusão confirmada: remover os dados associados à conta e encerrar a sessão."
       ],
       "Conta e sessão refletem a operação confirmada.",
       "RF-01, RF-12",
@@ -326,12 +347,12 @@
     [
       "UC-02",
       "Consultar banco de questões",
-      "Estudante",
+      "Aluno",
       "Banco acessível. A consulta pode retornar uma lista vazia.",
       [
-        "Estudante abre o Banco de questões.",
+        "Aluno abre o Banco de questões.",
         "Sistema apresenta os filtros de ano, curso e tema.",
-        "Estudante pode combinar os filtros. Ao selecionar Aplicar filtros, inicia a consulta.",
+        "Aluno pode combinar os filtros. Ao selecionar Aplicar filtros, inicia a consulta.",
         "Sistema lista as questões publicadas correspondentes e mostra as referências na questão selecionada."
       ],
       [
@@ -344,12 +365,12 @@
     [
       "UC-03",
       "Praticar questão",
-      "Estudante",
+      "Aluno",
       "Sessão válida e questão publicada.",
       [
-        "Estudante abre uma questão.",
+        "Aluno abre uma questão.",
         "Sistema apresenta enunciado e cinco alternativas sem gabarito.",
-        "Estudante seleciona uma alternativa e confirma envio.",
+        "Aluno seleciona uma alternativa e confirma envio.",
         "Sistema registra tentativa concluída e oferece correção (UC-05)."
       ],
       [
@@ -363,14 +384,14 @@
     [
       "UC-04",
       "Realizar simulado cronometrado",
-      "Estudante",
+      "Aluno",
       "Sessão válida, questões publicadas e nenhuma tentativa aberta concorrente.",
       [
-        "Estudante define filtros, quantidade e duração.",
+        "Aluno escolhe um simulado publicado ou aplica filtros e define quantidade e duração para uma prática cronometrada.",
         "Sistema valida configuração e cria fotografia das questões e do gabarito.",
         "Sistema registra início e prazo absoluto, mostrando tempo restante.",
-        "Estudante navega e registra ou altera alternativas.",
-        "Estudante pede encerramento e confirma; no vencimento, sistema encerra automaticamente.",
+        "Aluno navega e registra ou altera alternativas.",
+        "Aluno pede encerramento e confirma; no vencimento, sistema encerra automaticamente.",
         "Sistema persiste resultado único e libera UC-05."
       ],
       [
@@ -378,7 +399,8 @@
         "Cancelamento da confirmação: continuar tentativa enquanto houver prazo.",
         "Atualização ou retorno à página: retomar tentativa e prazo originais.",
         "Prazo expirado durante ausência: encerrar na primeira verificação, sem aceitar respostas tardias.",
-        "Reenvio de encerramento: devolver resultado já registrado."
+        "Reenvio de encerramento: devolver resultado já registrado.",
+        "Simulado apenas em PDF: permitir consultar a prova e concluir a atividade para acessar o gabarito, sem gerar nota automática."
       ],
       "Tentativa imutável e corrigida.",
       "RF-04, RF-05",
@@ -387,13 +409,13 @@
     [
       "UC-05",
       "Consultar correção comentada",
-      "Estudante",
-      "Tentativa concluída pertencente ao estudante.",
+      "Aluno",
+      "Tentativa concluída pertencente ao Aluno.",
       [
-        "Estudante abre resultado.",
+        "Aluno abre resultado.",
         "Sistema apresenta acertos, erros, omissões e percentual.",
-        "Estudante seleciona uma questão da tentativa.",
-        "Sistema apresenta resposta dada, gabarito preservado, comentário revisado e fonte."
+        "Aluno seleciona uma questão da tentativa.",
+        "Sistema destaca gabarito em azul e erro marcado em vermelho, apresenta comentário e mantém links oficiais somente quando houver origem identificada."
       ],
       [
         "Tentativa aberta: não revelar gabarito.",
@@ -406,16 +428,15 @@
     [
       "UC-06",
       "Consultar desempenho",
-      "Estudante",
+      "Aluno",
       "Sessão válida.",
       [
-        "Estudante abre desempenho.",
-        "Sistema recupera somente tentativas concluídas do estudante.",
-        "Sistema agrega total e percentual por tema e apresenta gráfico e tabela.",
-        "Estudante abre uma tentativa para revisar sua correção."
+        "Aluno abre Meu desempenho.",
+        "Sistema recupera as tentativas objetivas concluídas do Aluno.",
+        "Sistema mostra estatísticas de práticas e simulados e o aproveitamento por tema."
       ],
       [
-        "Sem tentativas: informar ausência de dados e oferecer prática."
+        "Sem tentativas concluídas: informar ausência de dados, sem resultados fictícios."
       ],
       "Indicadores pessoais consultados com denominadores visíveis.",
       "RF-07",
@@ -423,72 +444,75 @@
     ],
     [
       "UC-07",
-      "Discutir uma questão",
-      "Estudante",
-      "Sessão válida e questão identificada.",
+      "Enviar e acompanhar dúvidas",
+      "Aluno",
+      "Sessão válida; tentativa identificada para dúvida sobre uma questão.",
       [
-        "Estudante abre discussão da questão.",
-        "Sistema lista mensagens visíveis com autoria e data.",
-        "Estudante envia texto; sistema valida tamanho e registra mensagem.",
-        "Estudante pode denunciar mensagem indicando motivo."
+        "Aluno abre Minhas dúvidas para uma pergunta geral ou Discutir na correção de uma questão.",
+        "Sistema apresenta o campo de mensagem e, quando aplicável, enunciado, alternativas, resposta marcada, gabarito e comentário.",
+        "Aluno envia a dúvida; sistema registra autor, data e contexto.",
+        "Aluno acompanha a resposta do Gestor Acadêmico em Minhas dúvidas; a visualização atualiza a indicação de novidade."
       ],
       [
-        "Mensagem vazia ou extensa: rejeitar sem perder texto.",
-        "Mensagem ocultada: não retornar seu conteúdo na consulta pública."
+        "Mensagem vazia ou acima do limite: não enviar e indicar o ajuste.",
+        "Dúvida de outro Aluno: não permitir consulta no perfil do Aluno.",
+        "Tentativa antiga sem resposta recuperável: informar indisponibilidade, sem inventar alternativa."
       ],
-      "Mensagem ou denúncia registrada na questão correspondente.",
+      "Dúvida registrada e disponível ao Gestor Acadêmico.",
       "RF-08",
       "RN-09"
     ],
     [
       "UC-08",
       "Gerenciar questões",
-      "Administrador",
-      "Sessão administrativa válida.",
+      "Gestor Acadêmico",
+      "Sessão válida de Gestor Acadêmico.",
       [
-        "Administrador abre Curadoria de conteúdo e seleciona Questões.",
-        "Administrador cadastra ou edita uma questão e informa metadados, alternativas, fontes, gabarito e comentário.",
-        "Sistema valida os dados. A questão é publicada após conferência ou permanece em rascunho.",
-        "Administrador pode arquivar a questão. Ao editar, uma nova versão atende as próximas tentativas."
+        "Gestor Acadêmico abre Banco de questões e aciona Nova questão.",
+        "Escolhe Questão manual ou questão com origem identificada.",
+        "Preenche título, tema, enunciado, cinco alternativas, gabarito e observações sobre o gabarito; para origem identificada, informa também ano, curso e links da prova e do gabarito.",
+        "Confere o conteúdo e publica, ou salva como rascunho.",
+        "Pode editar ou arquivar a questão; as tentativas já realizadas mantêm sua fotografia."
       ],
       [
-        "Perfil sem autorização, negar alteração.",
-        "Dados de publicação ausentes, manter em rascunho quando elegível.",
-        "Histórico existente continua vinculado à fotografia da versão respondida."
+        "Perfil sem permissão: negar alteração.",
+        "Dados incompletos, alternativas repetidas ou links inválidos: impedir publicação e apontar os ajustes."
       ],
-      "Catálogo atualizado com rastreabilidade da revisão.",
+      "Banco atualizado; questões publicadas ficam disponíveis na consulta do Aluno.",
       "RF-09",
       "RN-01, RN-02, RN-03, RN-08"
     ],
     [
       "UC-09",
-      "Moderar discussão",
-      "Administrador",
-      "Sessão administrativa e denúncia registrada.",
+      "Responder dúvidas e exportar relatório",
+      "Gestor Acadêmico",
+      "Sessão válida de Gestor Acadêmico.",
       [
-        "Administrador abre fila de denúncias.",
-        "Sistema apresenta mensagem e motivo.",
-        "Administrador registra decisão e justificativa.",
-        "Sistema oculta a mensagem ou mantém publicação, registrando responsável e data."
+        "Gestor Acadêmico abre Dúvidas dos alunos.",
+        "Sistema apresenta perguntas e, nas específicas, identificação do simulado, questão, alternativas, gabarito e resposta do Aluno.",
+        "Gestor Acadêmico envia a resposta; sistema registra data e sinaliza a atualização para o Aluno.",
+        "Gestor Acadêmico pode acionar Limpar e gerar relatório para baixar a planilha Excel.",
+        "Após gerar o relatório, sistema solicita confirmação antes de limpar as dúvidas do painel desse Gestor Acadêmico."
       ],
       [
-        "Sem denúncias: fila vazia.",
-        "Decisão sem motivo: impedir conclusão."
+        "Sem dúvidas: apresentar estado vazio.",
+        "Resposta vazia ou extensa: impedir envio.",
+        "Limpeza cancelada: conservar painel. Limpeza confirmada: preservar o histórico do Aluno."
       ],
-      "Denúncia analisada com decisão rastreável.",
+      "Respostas e relatório disponíveis; limpeza depende de confirmação.",
       "RF-10",
       "RN-01, RN-09"
     ],
     [
       "UC-10",
       "Cadastrar material de estudo",
-      "Administrador",
-      "Sessão administrativa válida. No protótipo, entrar com o perfil Gestor Acadêmico.",
+      "Gestor Acadêmico",
+      "Sessão válida de Gestor Acadêmico.",
       [
-        "Administrador abre Curadoria de conteúdo, seleciona Materiais e escolhe Novo material.",
-        "Administrador preenche título, tema e descrição, seleciona o arquivo e a situação e solicita o salvamento.",
+        "Gestor Acadêmico abre Materiais de estudo e escolhe Novo material.",
+        "Gestor Acadêmico preenche título, tema e descrição, seleciona o arquivo e a situação e solicita o salvamento.",
         "Sistema valida os campos e o anexo, registra a origem do tipo arquivo e salva o material.",
-        "Se publicado, o item passa a aparecer na biblioteca para o estudante filtrar por tema e baixar o arquivo."
+        "Se publicado, o item passa a aparecer na biblioteca para o Aluno filtrar por tema e baixar o arquivo."
       ],
       [
         "Arquivo ausente, tamanho acima do limite ou formato incompatível, manter o formulário e indicar o ajuste.",
@@ -501,16 +525,16 @@
     [
       "UC-11",
       "Consultar materiais de estudo",
-      "Estudante",
+      "Aluno",
       "Biblioteca acessível. A consulta pode retornar uma lista vazia.",
       [
-        "Estudante abre Materiais de estudo.",
+        "Aluno abre Materiais de estudo.",
         "Sistema apresenta um campo de tema com sugestões extraídas dos materiais publicados.",
-        "Estudante digita ou escolhe um tema, aplica o filtro e seleciona um material entre os resultados.",
-        "Estudante baixa o anexo ou abre o endereço externo identificado na ficha."
+        "Aluno digita ou escolhe um tema, aplica o filtro e seleciona um material entre os resultados.",
+        "Aluno baixa o anexo ou abre o endereço externo identificado na ficha."
       ],
       [
-        "Sem correspondência, exibir estado vazio e oferecer a lista de todos os materiais.",
+        "Sem correspondência: mostrar estado vazio e permitir ajustar ou limpar o filtro.",
         "Se a fonte externa estiver indisponível ou o arquivo não puder ser lido, manter a ficha e permitir voltar à biblioteca."
       ],
       "Material consultado, com sua origem identificada.",
@@ -520,39 +544,81 @@
     [
       "UC-12",
       "Atualizar e arquivar material de estudo",
-      "Administrador",
-      "Sessão administrativa válida e material existente.",
+      "Gestor Acadêmico",
+      "Sessão válida de Gestor Acadêmico e material existente.",
       [
-        "Administrador abre a lista de materiais na curadoria.",
-        "Administrador edita os metadados, troca o anexo quando necessário ou solicita o arquivamento.",
-        "Sistema valida e persiste a mudança. Ao arquivar, registra a data e conserva o cadastro e o anexo no histórico da curadoria. O material deixa de aparecer na biblioteca."
+        "Gestor Acadêmico abre a lista de materiais em Materiais de estudo.",
+        "Gestor Acadêmico edita os metadados, troca o anexo quando necessário ou solicita o arquivamento.",
+        "Sistema valida e persiste a mudança. Ao arquivar, registra a data e conserva o cadastro e o anexo no histórico da gestão de materiais. O material deixa de aparecer na biblioteca."
       ],
       [
         "Na edição sem novo arquivo, preservar o anexo atual ou a referência externa existente.",
         "Arquivo inválido ou falha de armazenamento, manter o material anterior."
       ],
-      "Catálogo atualizado. Materiais arquivados ficam no histórico da curadoria e a consulta mostra somente os publicados.",
+      "Catálogo atualizado. Materiais arquivados ficam no histórico da gestão de materiais e a consulta mostra somente os publicados.",
       "RF-09",
       "RN-01, RN-02, RN-10"
     ],
     [
       "UC-13",
       "Excluir material de estudo",
-      "Administrador",
-      "Sessão administrativa válida e material existente.",
+      "Gestor Acadêmico",
+      "Sessão válida de Gestor Acadêmico e material existente.",
       [
-        "Administrador abre a aba Materiais na Curadoria de conteúdo e aciona Excluir no item.",
+        "Gestor Acadêmico abre Materiais de estudo e aciona Excluir no item.",
         "Sistema explica o efeito da exclusão e solicita confirmação.",
-        "Administrador confirma.",
+        "Gestor Acadêmico confirma.",
         "Sistema remove o material e seu anexo, quando houver, e atualiza a lista."
       ],
       [
         "Cancelamento mantém o material e o arquivo.",
         "Falha ao salvar a alteração mantém o material na lista e informa o erro."
       ],
-      "Material removido da curadoria e da biblioteca. Outros materiais e tentativas são preservados.",
+      "Material removido da gestão de materiais e da biblioteca. Outros materiais e tentativas são preservados.",
       "RF-09",
       "RN-01, RN-10"
+    ],
+    [
+      "UC-14",
+      "Gerenciar simulados publicados",
+      "Gestor Acadêmico",
+      "Sessão válida de Gestor Acadêmico.",
+      [
+        "Gestor Acadêmico abre Gestão de simulados.",
+        "Pode selecionar questões do banco ou anexar PDFs de prova e gabarito no formulário de publicação.",
+        "Para questões autorais, aciona Criar novo simulado e informa primeiro quantidade de questões e duração.",
+        "Sistema abre os campos de título do simulado e das questões, temas, enunciados, alternativas, gabaritos e comentários.",
+        "Gestor Acadêmico confere e publica. A lista registra data e hora e disponibiliza o simulado ao Aluno.",
+        "Gestor Acadêmico pode editar ou excluir um simulado publicado; exclusão exige confirmação."
+      ],
+      [
+        "Configuração ou questão inválida: manter formulário e indicar o ajuste.",
+        "PDF inválido ou acima de 15 MB: rejeitar o arquivo. PDFs não exigem questões selecionadas no banco.",
+        "Ao editar, manter a data de publicação e as fotografias de tentativas anteriores.",
+        "Cancelar exclusão: manter simulado."
+      ],
+      "Simulado publicado, atualizado ou excluído conforme a ação confirmada.",
+      "RF-13",
+      "RN-01, RN-03, RN-05, RN-08"
+    ],
+    [
+      "UC-15",
+      "Consultar painel acadêmico",
+      "Gestor Acadêmico",
+      "Sessão válida de Gestor Acadêmico.",
+      [
+        "Gestor Acadêmico abre Painel acadêmico.",
+        "Sistema agrega tentativas objetivas concluídas das contas de Aluno.",
+        "Sistema apresenta Alunos participantes, atividades concluídas, aproveitamento geral e por tema.",
+        "Gestor Acadêmico aciona Exportar Excel e recebe a planilha com Resumo e Por tema, sem modificar os dados."
+      ],
+      [
+        "Sem dados: informar ausência de atividades concluídas.",
+        "Sem tentativas: relatório mostra contagens zero e aproveitamento sem dados, sem percentual fictício."
+      ],
+      "Indicadores consultados sem alterar as tentativas.",
+      "RF-14",
+      "RN-01, RN-07, RN-08"
     ]
   ]
 }

@@ -4,9 +4,9 @@
 | --- | --- |
 | ENADE | Exame Nacional de Desempenho dos Estudantes; a plataforma apenas apoia a preparação. |
 | Componente | Formação geral ou componente específico, conforme identificação da prova. |
-| Tema | Classificação pedagógica atribuída durante a curadoria. |
+| Tema | Classificação pedagógica atribuída pelo Gestor Acadêmico. |
 | Questão publicada | Item objetivo conferido, com origem, gabarito e comentário revisado. |
-| Tentativa | Execução de prática ou simulado de um estudante. |
+| Tentativa | Execução de prática ou simulado de um Aluno. |
 | Fotografia da tentativa | Cópia da versão das questões e gabaritos utilizada no início, preservada no resultado. |
 | Omissão | Questão da tentativa sem resposta registrada no encerramento. |
 | Percentual de acertos | Indicador de estudo calculado segundo RN-07; não é a nota oficial do exame. |

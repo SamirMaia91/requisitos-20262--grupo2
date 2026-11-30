@@ -1,28 +1,38 @@
-# Sistema de Apoio ao ENADE — artefatos
+# Espaço de estudo ENADE — documentação
 
-> Documentação 2.2 · Protótipo 3.1 · 06/11/2026 · Grupo 2
+Documentação vigente · 30/11/2026 · Perfis: **Aluno** e **Gestor Acadêmico**.
 
-**[Abrir o protótipo público](https://enade-grupo2-estudo.netlify.app)**
+**[Protótipo](https://enade-grupo2-previa.netlify.app/)** · **[Pitch HTML](https://enade-grupo2-previa.netlify.app/pitch/)** · **[Pitch PDF](https://enade-grupo2-previa.netlify.app/pitch/Pitch-ENADE.pdf)**
 
-## P1 — elicitação e modelagem
+## Entender o projeto
 
-- [Documento de Visão](DocumentoDeVisao.md)
-- [Partes interessadas](Stakeholders.md)
-- [Elicitação documental](Elicitacao.md)
-- [Requisitos funcionais](RequisitosFuncionais.md) e [não funcionais](RequisitosNaoFuncionais.md)
-- [Regras de negócio](RegrasDeNegocio.md) e [backlog](Backlog.md)
-- [Diagramas UML](UML/README.md)
+- [Documento de Visão](DocumentoDeVisao.md): problema, necessidades e escopo.
+- [Partes interessadas](Stakeholders.md), [elicitação](Elicitacao.md) e [fontes](Fontes.md).
+- [Glossário](Glossario.md): conceitos usados nos documentos.
 
-## P2 — especificação e prototipação
+## Requisitos e especificação
 
-- [SRS](SRS.md) e [casos de uso detalhados](CasosDeUso.md)
-- [Rastreabilidade e consistência](Rastreabilidade.md)
-- [Wireframes e protótipo navegável](Prototipos/README.md)
-- [Verificação técnica](VerificacaoTecnica.md)
-- [Apresentação do projeto](Apresentacao.md)
+- [Requisitos funcionais](RequisitosFuncionais.md) e [não funcionais](RequisitosNaoFuncionais.md).
+- [Regras de negócio](RegrasDeNegocio.md) e [casos de uso](CasosDeUso.md).
+- [SRS](SRS.md), [backlog](Backlog.md) e [rastreabilidade](Rastreabilidade.md).
+- [Catálogo estruturado](catalogo.json): IDs e relações usados pelo verificador.
 
-## Referências
+## Modelagem e demonstração
 
-[Fontes](Fontes.md) · [Glossário](Glossario.md)
+- [Diagramas UML](UML/README.md): fontes PlantUML e imagens SVG.
+- [Protótipo](Prototipos/README.md): guia de uso e estrutura técnica.
+- [Referências visuais](Prototipos/Wireframes.md) e [identidade visual](Prototipos/IdentidadeVisual.md).
+- [Apresentação do projeto](Apresentacao.md).
 
-As necessidades derivam das fontes documentais. A biblioteca reúne materiais com origem identificada e o banco inclui oito adaptações de questões reais, com prova e gabarito oficiais.
+## Organização interna
+
+| Local | Conteúdo |
+| --- | --- |
+| Arquivos desta pasta | Documentos atuais do projeto. |
+| UML | Diagramas editáveis e renderizados. |
+| Prototipos | Código, fontes, assets e instruções da interface. |
+| Referencias | Enunciados originais, preservados como fontes históricas. |
+
+Os enunciados originais podem usar nomenclaturas anteriores. Os perfis e fluxos vigentes são os definidos nesta documentação.
+
+[Voltar ao repositório](../../../README.md)

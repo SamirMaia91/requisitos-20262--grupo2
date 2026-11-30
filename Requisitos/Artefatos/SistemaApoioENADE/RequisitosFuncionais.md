@@ -1,101 +1,115 @@
 # Requisitos funcionais
 
-> Versão 2.2 · 06/11/2026 · Grupo 2
-
-Os requisitos especificam o produto. As telas e os limites da demonstração estão no [protótipo](Prototipos/README.md).
+> Versão 3.0 · 30/11/2026 · Grupo 2
 
 ## RF-01 — Cadastrar e autenticar usuários
 
-Permitir cadastro com nome, e-mail e senha, entrada e saída de sessão. Atribuir estudante por padrão; conceder administração somente por responsável autorizado.
+Permitir escolher Aluno ou Gestor Acadêmico no cadastro, informar nome, e-mail e senha e confirmar a senha. No protótipo, a confirmação de e-mail é simulada por um aviso com botão OK; nenhum e-mail é enviado. Ao confirmar, liberar a conta e a área do perfil selecionado. Somente Aluno deve informar seu curso; o campo não aparece para Gestor Acadêmico.
 
-**Origem** NEC-05 · **Casos de uso** UC-01 · **Regras** RN-01 · **Prioridade** Alta
+**Origem:** NEC-05 · **Casos de uso:** UC-01 · **Regras:** RN-01 · **Prioridade:** Alta
 
-**Aceitação** Cadastro válido cria conta sem privilégio administrativo; acesso inválido não abre sessão; saída invalida a sessão.
+**Aceitação:** Os dois perfis possuem cadastro e login. O menu aparece somente após autenticação. Mostrar/ocultar funciona nos campos de senha e confirmação. A primeira entrada usa saudação diferente do retorno. O curso é obrigatório e fica visível abaixo do perfil em Minha conta, sem formulário de edição.
 
 ## RF-02 — Consultar banco de questões
 
 Listar as questões publicadas ao aplicar os filtros de ano, curso e tema.
 
-**Origem** NEC-01 · **Casos de uso** UC-02 · **Regras** RN-02, RN-03 · **Prioridade** Alta
+**Origem:** NEC-01 · **Casos de uso:** UC-02 · **Regras:** RN-02, RN-03 · **Prioridade:** Alta
 
-**Aceitação** A lista aparece apenas ao aplicar os filtros. Sem correspondências, mostrar estado vazio e permitir limpar os filtros.
+**Aceitação:** A lista aparece apenas ao aplicar os filtros. Sem correspondências, mostrar estado vazio e permitir limpar os filtros.
 
 ## RF-03 — Responder questões em prática
 
 Abrir questão objetiva, registrar uma alternativa por questão e confirmar o envio para correção.
 
-**Origem** NEC-02 · **Casos de uso** UC-03 · **Regras** RN-04 · **Prioridade** Alta
+**Origem:** NEC-02 · **Casos de uso:** UC-03 · **Regras:** RN-04 · **Prioridade:** Alta
 
-**Aceitação** Envio sem alternativa é impedido; uma resposta enviada mantém vínculo com usuário, questão e versão do gabarito.
+**Aceitação:** Envio sem alternativa é impedido; uma resposta enviada mantém vínculo com usuário, questão e versão do gabarito.
 
 ## RF-04 — Configurar e iniciar simulado
 
 Selecionar filtros, quantidade de questões e duração entre 1 e 240 minutos; criar tentativa com uma fotografia das questões e do gabarito vigente.
 
-**Origem** NEC-02 · **Casos de uso** UC-04 · **Regras** RN-03, RN-05 · **Prioridade** Alta
+**Origem:** NEC-02 · **Casos de uso:** UC-04 · **Regras:** RN-03, RN-05 · **Prioridade:** Alta
 
-**Aceitação** Impedir início com quantidade superior às questões elegíveis ou sem questões; registrar início e prazo de encerramento.
+**Aceitação:** Impedir início com quantidade superior às questões elegíveis ou sem questões; registrar início e prazo de encerramento.
 
 ## RF-05 — Executar e encerrar simulado
 
 Permitir navegar entre questões, alterar respostas enquanto a tentativa estiver aberta e finalizar manualmente com confirmação ou automaticamente ao vencer o prazo.
 
-**Origem** NEC-02 · **Casos de uso** UC-04 · **Regras** RN-04, RN-05, RN-06 · **Prioridade** Alta
+**Origem:** NEC-02 · **Casos de uso:** UC-04 · **Regras:** RN-04, RN-05, RN-06 · **Prioridade:** Alta
 
-**Aceitação** Encerramento único preserva respostas até o prazo; reenvio não cria outro resultado; tentativa encerrada não permite alteração.
+**Aceitação:** Encerramento único preserva respostas até o prazo; reenvio não cria outro resultado; tentativa encerrada não permite alteração.
 
 ## RF-06 — Consultar correção e gabarito comentado
 
-Após o envio de prática ou encerramento de simulado, exibir alternativa selecionada, resposta correta, justificativa revisada e referência da questão.
+Após a conclusão, mostrar a alternativa marcada, a correta em azul, a incorreta marcada em vermelho e o comentário do gabarito. Questões de origem externa conservam links da prova e do gabarito; questões autorais mostram sua identificação sem fontes fictícias.
 
-**Origem** NEC-03 · **Casos de uso** UC-05 · **Regras** RN-03, RN-06, RN-07 · **Prioridade** Alta
+**Origem:** NEC-03 · **Casos de uso:** UC-05 · **Regras:** RN-03, RN-06, RN-07 · **Prioridade:** Alta
 
-**Aceitação** Antes do encerramento do simulado, não revelar gabarito; depois, apresentar correção inclusive das questões em branco.
+**Aceitação:** Não revelar gabarito de simulado em andamento. Preservar a versão respondida e oferecer Discutir com o contexto da tentativa.
 
 ## RF-07 — Acompanhar desempenho
 
-Apresentar histórico pessoal de tentativas concluídas, acertos, erros, omissões e percentual global e por tema, com representação gráfica e tabela equivalente.
+Exibir estatísticas pessoais das práticas e dos simulados objetivos concluídos, com acertos, erros, omissões e aproveitamento por tema.
 
-**Origem** NEC-03 · **Casos de uso** UC-06 · **Regras** RN-07, RN-08 · **Prioridade** Alta
+**Origem:** NEC-03 · **Casos de uso:** UC-06 · **Regras:** RN-07, RN-08 · **Prioridade:** Alta
 
-**Aceitação** Sem tentativas concluídas, não inventar notas; agregações usam somente resultados do próprio estudante e denominador explicitado.
+**Aceitação:** Usar somente tentativas concluídas do Aluno. Sem resultados, exibir ausência de dados. Simulados apenas em PDF não recebem pontuação automática.
 
-## RF-08 — Participar da discussão da questão
+## RF-08 — Enviar e acompanhar dúvidas
 
-Permitir publicar e consultar mensagens de texto ligadas a uma questão; oferecer denúncia de conteúdo inadequado.
+Permitir ao Aluno enviar uma dúvida geral em Minhas dúvidas ou usar Discutir após uma questão. Associar a dúvida específica à fotografia do enunciado, alternativas, gabarito, comentário e resposta marcada.
 
-**Origem** NEC-04 · **Casos de uso** UC-07 · **Regras** RN-09 · **Prioridade** Média
+**Origem:** NEC-04 · **Casos de uso:** UC-07 · **Regras:** RN-09 · **Prioridade:** Média
 
-**Aceitação** Mensagem vazia ou acima de 2000 caracteres é rejeitada; manter autoria e data; denúncia gera registro para moderação.
+**Aceitação:** Preservar autoria, data e contexto. O Aluno consulta suas próprias dúvidas e respostas do Gestor Acadêmico. Indicadores de novidade são atualizados ao visualizar o conteúdo.
 
-## RF-09 — Gerenciar conteúdos de estudo
+## RF-09 — Gerenciar questões e materiais
 
-Permitir ao administrador gerenciar questões e cadastrar, editar, publicar ou arquivar materiais de estudo. Um novo material requer título, tema, descrição, arquivo e situação. Referências externas já incluídas no catálogo conservam o link de origem. Permitir exclusão confirmada de materiais, com remoção do registro e do anexo associado.
+Oferecer áreas separadas de Banco de questões e Materiais de estudo ao Gestor Acadêmico. No banco, escolher criação manual ou questão com origem identificada. Nos materiais, cadastrar título, tema, descrição, arquivo e situação; permitir editar, arquivar e excluir com confirmação.
 
-**Origem** NEC-07, NEC-08 · **Casos de uso** UC-08, UC-10, UC-12, UC-13 · **Regras** RN-01, RN-02, RN-03, RN-10 · **Prioridade** Alta
+**Origem:** NEC-07, NEC-08 · **Casos de uso:** UC-08, UC-10, UC-12, UC-13 · **Regras:** RN-01, RN-02, RN-03, RN-10 · **Prioridade:** Alta
 
-**Aceitação** Somente o administrador altera o catálogo. Questões incompletas ficam em rascunho. Materiais novos exigem arquivo válido. Materiais publicados aparecem na biblioteca e materiais arquivados saem da consulta. A exclusão confirmada remove o registro e o arquivo do navegador de avaliação.
+**Aceitação:** Os formulários de questão não pedem componente nem número original. Fontes são exigidas somente para questão com origem identificada. Questões incompletas podem ficar em rascunho; conteúdo publicado aparece ao Aluno. Excluir material remove o anexo correspondente.
 
-## RF-10 — Moderar discussões
+## RF-10 — Responder dúvidas e exportar relatório
 
-Permitir ao administrador analisar denúncias e ocultar mensagens mediante motivo, preservando registro da decisão.
+Permitir ao Gestor Acadêmico consultar dúvidas gerais e específicas, visualizar o contexto da tentativa e responder. Limpar e gerar relatório exporta um arquivo Excel (.xlsx) e depois oferece confirmar a limpeza do painel.
 
-**Origem** NEC-04 · **Casos de uso** UC-09 · **Regras** RN-01, RN-09 · **Prioridade** Média
+**Origem:** NEC-04 · **Casos de uso:** UC-09 · **Regras:** RN-01, RN-09 · **Prioridade:** Média
 
-**Aceitação** Mensagem ocultada deixa de aparecer no fórum; motivo e responsável ficam registrados para revisão administrativa.
+**Aceitação:** O relatório inclui perguntas, respostas e contexto das questões. Cancelar a limpeza mantém os itens; confirmar arquiva as dúvidas apenas no painel daquele Gestor Acadêmico, preservando o histórico do Aluno.
 
 ## RF-11 — Consultar materiais de estudo
 
 Listar materiais publicados por tema com título e descrição. Oferecer o download do anexo ou o acesso à referência externa com o domínio de origem identificado.
 
-**Origem** NEC-07 · **Casos de uso** UC-11 · **Regras** RN-02, RN-10 · **Prioridade** Média
+**Origem:** NEC-07 · **Casos de uso:** UC-11 · **Regras:** RN-02, RN-10 · **Prioridade:** Média
 
-**Aceitação** O filtro mostra apenas materiais publicados do tema selecionado. O aluno pode baixar o anexo ou abrir a fonte externa identificada. O catálogo informa quando não há resultados.
+**Aceitação:** O filtro mostra apenas materiais publicados do tema selecionado. O Aluno pode baixar o anexo ou abrir a fonte externa identificada. O catálogo informa quando não há resultados.
 
-## RF-12 — Gerenciar os próprios dados
+## RF-12 — Gerenciar a própria conta
 
-Permitir consultar os dados da conta e solicitar exclusão; informar o efeito sobre tentativas e mensagens antes da confirmação.
+Exibir nome, e-mail e perfil; permitir alterar a senha mediante a senha atual, sair da conta e excluir a própria conta com confirmação.
 
-**Origem** NEC-05 · **Casos de uso** UC-01 · **Regras** RN-11 · **Prioridade** Média
+**Origem:** NEC-05 · **Casos de uso:** UC-01 · **Regras:** RN-11 · **Prioridade:** Média
 
-**Aceitação** Solicitação exige sessão válida e confirmação; tratamento de retenção deve ser aprovado antes da operação em produção.
+**Aceitação:** Os dois perfis possuem as mesmas ações. A nova senha requer confirmação e pode ser exibida ou ocultada. A senha anterior deixa de autenticar após a alteração. Cancelar a exclusão preserva a conta.
+
+## RF-13 — Criar e gerenciar simulados publicados
+
+Permitir ao Gestor Acadêmico publicar simulados com questões do banco, questões autorais escritas no próprio formulário ou arquivos PDF de prova e gabarito. Permitir editar e excluir os simulados publicados.
+
+**Origem:** NEC-08 · **Casos de uso:** UC-14 · **Regras:** RN-01, RN-03, RN-05, RN-08 · **Prioridade:** Alta
+
+**Aceitação:** Criar novo simulado abre um formulário manual: primeiro quantidade e duração, depois título e questões com tema, alternativas, gabarito e comentário. A publicação por PDF não exige selecionar questões do banco. A lista mostra publicação por data e hora, com os mais recentes primeiro.
+
+## RF-14 — Consultar painel acadêmico
+
+Apresentar ao Gestor Acadêmico quantidade de Alunos participantes, atividades concluídas, aproveitamento geral e desempenho por tema. Permitir exportação Excel com as abas Resumo e Por tema, refletindo os mesmos dados do painel.
+
+**Origem:** NEC-03 · **Casos de uso:** UC-15 · **Regras:** RN-01, RN-07, RN-08 · **Prioridade:** Alta
+
+**Aceitação:** Calcular indicadores a partir das tentativas objetivas concluídas; ausência de atividade não gera resultados fictícios. Exportar não modifica nem limpa os dados; valores e percentuais são células numéricas.

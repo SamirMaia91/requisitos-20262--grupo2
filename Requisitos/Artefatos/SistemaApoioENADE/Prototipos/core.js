@@ -14,7 +14,6 @@
       "id",
       "course",
       "theme",
-      "number",
       "statement",
       "comment",
     ]) {
@@ -26,7 +25,8 @@
       q.year > new Date().getFullYear()
     )
       errors.push("year");
-    if (!["Formação geral", "Componente específico"].includes(q.component))
+    if (q.number != null && typeof q.number !== "string") errors.push("number");
+    if (q.component && !["Formação geral", "Componente específico"].includes(q.component))
       errors.push("component");
     if (q.origin !== "autoral" && (!https(q.source) || !https(q.answerSource))) errors.push("source");
     if (

@@ -1,97 +1,82 @@
-# Especificação de Requisitos de Software (SRS)
+# Especificação de Requisitos de Software — SRS
 
-> Versão 2.2 · 06/11/2026 · Grupo 2
+> Versão 3.0 · 30/11/2026 · Grupo 2
 
 ## 1. Introdução
 
 ### 1.1 Finalidade
 
-Especificar o Sistema de Apoio ao ENADE para a atividade P2. Organização em introdução, descrição geral e requisitos específicos, conforme a estrutura solicitada com referência à IEEE 830. Não representa certificação de conformidade com norma.
+Especificar o Espaço de estudo ENADE para a entrega acadêmica. A organização segue introdução, descrição geral e requisitos específicos, conforme o modelo da disciplina; não constitui certificação de conformidade com uma norma.
 
 ### 1.2 Escopo
 
-Plataforma web de questões objetivas, simulados, correção comentada, histórico e discussão, com administração de conteúdo. O escopo e as exclusões estão em [Documento de Visão](DocumentoDeVisao.md).
-
-### 1.3 Definições e referências
-
-Consultar [Glossário](Glossario.md) e [Fontes](Fontes.md). Os documentos vinculados nesta SRS compõem a especificação versionada e devem evoluir juntos.
-
-### 1.4 Organização
-
-Esta SRS estabelece contexto, interfaces, dados e restrições. O detalhamento normativo está nos catálogos RF, RNF, RN e casos de uso referenciados na seção 3. As necessidades e suas fontes estão na [elicitação documental](Elicitacao.md) e na [Visão](DocumentoDeVisao.md).
+Ambiente de questões objetivas, simulados, materiais, correção comentada, indicadores e dúvidas. Existem somente **Aluno** e **Gestor Acadêmico**. O contexto está no [Documento de Visão](DocumentoDeVisao.md), e os conceitos e referências em [Glossário](Glossario.md) e [Fontes](Fontes.md).
 
 ## 2. Descrição geral
 
-### 2.1 Perspectiva do produto
+### 2.1 Perfis e funções
 
-Produto independente para apoio ao estudo; não substitui o exame, inscrição ou serviços oficiais. O Inep é fonte documental externa. Integrações institucionais e extração automática de PDFs ficam fora da versão inicial.
+O Aluno pratica, realiza simulados, consulta materiais e seus resultados e envia dúvidas. O Gestor Acadêmico publica questões, simulados e materiais, responde dúvidas e consulta o painel agregado. Ambos gerenciam a própria conta.
 
-### 2.2 Funções
+O cadastro solicita nome, e-mail, senha, confirmação e perfil. Somente Aluno informa curso obrigatório; o curso aparece abaixo do perfil em Minha conta, sem edição nessa tela. A confirmação de e-mail é simulada por aviso com OK.
 
-Identidade e acesso, busca de questões, prática e simulado, correção e desempenho, discussão e moderação. Gestão de conteúdos inclui cadastro e manutenção de materiais. A biblioteca oferece consulta por tema, anexos e referências externas.
+### 2.2 Ambiente e limites
 
-### 2.3 Usuários
+O protótipo executa no navegador e é distribuído como site estático HTTPS. Dados de contas e atividades ficam no armazenamento do navegador; anexos são guardados em IndexedDB. Não há serviço de identidade, envio de e-mail ou sincronização entre dispositivos. A interação entre perfis é demonstrada no mesmo navegador e origem.
 
-AT-01 Estudante utiliza os recursos de estudo. AT-02 Administrador publica conteúdo e modera mensagens. Professores e coordenação são partes interessadas na qualidade acadêmica. O acesso ao histórico individual cabe ao estudante.
+Simulados apenas em PDF oferecem leitura da prova e liberação do gabarito ao concluir, sem extração automática de questões ou correção numérica. Indicadores são calculados a partir de tentativas objetivas concluídas.
 
-### 2.4 Ambiente e restrições
+### 2.3 Dependências e evolução
 
-Navegador em computador ou dispositivo móvel, servidor de aplicação e banco de dados em produção. A infraestrutura é uma arquitetura proposta. A entrega executável atual é um protótipo de alta fidelidade com hospedagem HTTPS pública e dados locais ao navegador. Cadastro, login e separação de histórico permitem avaliar o fluxo; não há servidor de identidade, correio, banco institucional ou comunidade compartilhada.
-
-### 2.5 Premissas e dependências
-
-Questões registram prova, gabarito e comentário. Materiais registram os dados de identificação e a origem. Em produção, autorização e retenção dependem da infraestrutura e das regras do produto.
+O Inep é fonte documental externa, acessada por links. Não há integração com Gov.br. Uma implantação de produção exigiria autenticação, autorização, persistência compartilhada e infraestrutura próprias, descritas como proposta nos diagramas.
 
 ## 3. Requisitos específicos
 
-### 3.1 Interfaces externas
+### 3.1 Interface e navegação
 
-**Usuário:** navegação por início, cadastro, login, conta, banco, simulado, resultado, desempenho, materiais, discussão, curadoria e moderação. Filtros combináveis por ano, curso e tema no banco e na preparação do simulado; estados vazios; erros próximos aos campos; confirmação de encerramento e exclusão. Curadoria permite editar questões com incremento de versão. Em Materiais, Novo material recebe título, tema, descrição, arquivo e situação. A curadoria preserva cadastro, anexo e data no histórico ao arquivar. A exclusão exige confirmação. A biblioteca permite baixar o anexo ou abrir a referência externa identificada. A identidade visual segue a [referência UNIFOR](Prototipos/IdentidadeVisual.md).
-
-**Software:** produção terá interfaces de identidade, catálogo, tentativas e discussão com verificação de acesso no servidor. Os nomes dos componentes estão no diagrama correspondente; endpoints e tecnologia não foram impostos como requisito.
-
-**Comunicação:** HTTPS em produção. Navegação externa para fontes do Inep é feita por links identificados. Não há integração com conta Gov.br.
-
-**Hardware:** navegador sem equipamento específico.
+- Menu e cabeçalho são exibidos somente após login, com uma área ativa por vez.
+- Breadcrumb permite retornar à área ou seção anterior e identifica a página atual.
+- Banco de questões e materiais consultam resultados ao aplicar filtros.
+- Banco do Gestor Acadêmico separa criação manual e origem identificada; não possui campos de componente ou número original.
+- Criação manual de simulado começa por quantidade de questões e duração, seguida de título e questões.
+- Correção destaca resposta incorreta em vermelho e correta em azul, com comentário. Links da prova e do gabarito são exibidos quando a origem é externa.
+- Minha conta permite mostrar/ocultar senhas, alterar senha, sair e excluir a conta.
+- Relatórios de dúvidas e do Painel acadêmico são baixados como Excel (.xlsx). O painel exporta Resumo e Por tema, sem limpar os indicadores.
 
 ### 3.2 Requisitos funcionais
 
-[RF-01 a RF-12](RequisitosFuncionais.md), com origem, prioridade, caso de uso, regras e critérios de aceitação.
+[RF-01 a RF-14](RequisitosFuncionais.md) registram origem, prioridade, casos, regras e aceitação. [UC-01 a UC-15](CasosDeUso.md) detalham os fluxos. [RN-01 a RN-11](RegrasDeNegocio.md) definem autorização, publicação, tempo, correção e privacidade.
 
-### 3.3 Comportamento e regras
+### 3.3 Requisitos não funcionais
 
-[UC-01 a UC-13](CasosDeUso.md) definem fluxos principais e exceções. [RN-01 a RN-11](RegrasDeNegocio.md) definem publicação, tempo, pontuação, histórico e moderação.
+[RNF-01 a RNF-10](RequisitosNaoFuncionais.md) tratam de acessibilidade, responsividade, compatibilidade, desempenho, segurança, integridade, recuperação, privacidade, manutenção e disponibilidade. Metas de produção não são garantias do protótipo.
 
-### 3.4 Requisitos não funcionais
-
-[RNF-01 a RNF-10](RequisitosNaoFuncionais.md) estabelecem metas de acessibilidade, responsividade, compatibilidade, desempenho, segurança, integridade, recuperação, privacidade, manutenção e disponibilidade. Metas de produção não foram comprovadas pela entrega do protótipo.
-
-### 3.5 Modelo de dados
+### 3.4 Modelo de dados
 
 | Entidade | Dados essenciais | Integridade |
 | --- | --- | --- |
-| Usuário | ID, nome, e-mail, hash de senha, perfil | E-mail único; senha nunca armazenada em texto aberto em produção. |
-| Questão / versão | ID, origem, número, ano, curso, componente, tema, enunciado, alternativas, gabarito, comentário, situação | Exatamente uma alternativa correta; publicação sujeita a RN-03. |
-| Material de estudo | ID, título, tema, descrição, situação, referência HTTPS ou dados do anexo | Uma origem por material. Apenas itens publicados aparecem na biblioteca. |
-| Tentativa | ID, usuário, tipo, início, prazo, término, estado, fotografia das questões | Finalização única e imutável. |
-| Resposta | Tentativa, questão, alternativa selecionada ou omissão | Uma resposta por questão da tentativa. |
-| Mensagem | ID, usuário, questão, texto, data, situação | Texto limitado; HTML não executado. |
-| Denúncia | ID, mensagem, motivo, estado, decisão, responsável, data | Decisão e justificativa rastreáveis. |
+| Conta | ID, nome, e-mail, perfil, hash e sal de senha; curso somente para Aluno | E-mail único; credencial derivada, sem senha em texto simples. |
+| Questão | ID, título, tema, enunciado, alternativas, gabarito, comentário, origem e situação | Cinco alternativas distintas; dados de prova externa somente quando aplicável. |
+| Simulado publicado | ID, título, duração, questões ou PDFs, data e hora de publicação | Edição preserva data de publicação e tentativas anteriores. |
+| Tentativa | ID, titular, início, prazo, fim e fotografia das questões | Encerramento único; versão respondida preservada. |
+| Resposta | Questão da tentativa e alternativa marcada | Uma alternativa por questão; ausência conta como omissão. |
+| Material | Título, tema, descrição, situação e anexo ou referência HTTPS | Apenas publicados entram na consulta do Aluno. |
+| Dúvida | Autor, data, texto e contexto opcional da tentativa | Aluno consulta suas próprias dúvidas. |
+| Resposta à dúvida | Autor, data e texto | Escrita pelo Gestor Acadêmico; atualiza indicador para o Aluno. |
+| Anexo | ID, nome, tipo e tamanho | Formato e limite verificados antes de armazenar. |
 
-### 3.6 Estados e consistência
+### 3.5 Estados
 
-Tentativa: aberta → concluída manualmente ou concluída por prazo. Não retorna a aberta. Material: publicado ou arquivado, conforme a situação escolhida na curadoria. Questão: rascunho → publicada → arquivada; alteração gera versão para novas tentativas. Denúncia: aguardando análise → analisada, com decisão de manter ou ocultar.
+Tentativa aberta torna-se concluída por confirmação ou prazo. Questões podem estar em rascunho, publicadas ou arquivadas. Materiais publicados ficam disponíveis ao Aluno; arquivamento os retira da consulta e exclusão confirmada remove o anexo. Dúvidas podem aguardar resposta ou estar respondidas. A limpeza após exportação afeta apenas o painel do Gestor Acadêmico que a confirmou.
 
-### 3.7 Verificação
+### 3.6 Consistência
 
-A [matriz](Rastreabilidade.md) relaciona necessidades, requisitos, casos de uso, regras e telas. Os procedimentos de verificação estão em [Verificação técnica](VerificacaoTecnica.md).
+A [matriz](Rastreabilidade.md) relaciona necessidades, requisitos, casos, regras e telas. O [catálogo estruturado](catalogo.json) mantém os IDs estáveis. A publicação inclui protótipo, pitch HTML e PDF.
 
 ## 4. Modelagem e interface
 
-[Índice de diagramas](UML/README.md), [wireframes](Prototipos/Wireframes.md) e [protótipo navegável](Prototipos/README.md).
+[Diagramas UML](UML/README.md) · [Guia do protótipo](Prototipos/README.md) · [Referências visuais](Prototipos/Wireframes.md)
 
 ## 5. Controle de mudanças
 
-Alterações registram data e motivo, preservam IDs existentes e atualizam os vínculos entre os artefatos.
-
-Em 06/11/2026, a versão 2.2 separou consulta e cadastro de materiais, revisou a UML e alinhou a especificação ao protótipo 3.1. A implantação está descrita em [Diagrama de Implantação](DiagramaImplantacao.md).
+Alterações funcionais devem atualizar o catálogo e os documentos relacionados. A versão 3.0 consolida os dois perfis, dúvidas e relatórios, criação manual e PDF de simulados, curso do Aluno e navegação vigente.

@@ -43,7 +43,7 @@ skinparam activityStartColor #004AF7
 skinparam activityEndColor #132190
 title Publicação e consulta de materiais · UC-10 e UC-11
 start
-partition "Administrador" {
+partition "Gestor Acadêmico" {
  :Abrir Materiais e escolher Novo material;
  :Informar título, tema, descrição e situação;
  :Selecionar arquivo;
@@ -55,7 +55,7 @@ partition "Sistema" {
    if (Situação publicada?) then (sim)
     :Disponibilizar item no catálogo do tema;
    else (arquivada)
-    :Manter item somente na curadoria;
+    :Manter item somente na área do Gestor Acadêmico;
     stop
    endif
   else (não)
@@ -67,7 +67,7 @@ partition "Sistema" {
   stop
  endif
 }
-partition "Estudante" {
+partition "Aluno" {
  :Abrir Materiais de estudo e filtrar por tema;
  :Selecionar material publicado;
  if (Origem do material?) then (anexo)

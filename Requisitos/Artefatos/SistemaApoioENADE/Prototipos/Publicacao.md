@@ -1,24 +1,27 @@
-# Publicação e atualização
+# Publicação do protótipo e do pitch
 
-Endereço para avaliação: **[Espaço de estudo ENADE](https://enade-grupo2-estudo.netlify.app)**.
+| Conteúdo | Endereço público |
+| --- | --- |
+| Protótipo | [Espaço de estudo ENADE](https://enade-grupo2-previa.netlify.app/) |
+| Pitch HTML | [Apresentação](https://enade-grupo2-previa.netlify.app/pitch/) |
+| Pitch PDF | [Slides](https://enade-grupo2-previa.netlify.app/pitch/Pitch-ENADE.pdf) |
 
-Hospedagem estática pública no plano **Free do Netlify**, com HTTPS. O visitante acessa o protótipo diretamente, sem conta ou senha. O endereço usa o nome do projeto. O código acadêmico permanece no repositório do Grupo 2; a distribuição contém o HTML, CSS, JavaScript, catálogo e fonte local da mesma versão.
+O site chama-se **enade-grupo2-previa**. Apesar do nome do endereço, os arquivos são mantidos no [repositório oficial do grupo](https://github.com/SamirMaia91/requisitos-20262--grupo2).
 
-## Preparar uma atualização
+## Preparar
 
-1. Edite os arquivos do protótipo. Para alterar a seleção inicial, atualize content.json preservando a proveniência e a conferência.
-2. Na raiz do repositório, execute **node scripts/build-netlify.mjs**. A rotina gera content.js, executa o verificador e copia somente os arquivos de execução e assets para dist.
-3. Avalie os fluxos do [percurso de avaliação](README.md#percurso-para-avaliação), confira a responsividade e atualize as capturas quando houver mudanças visuais.
-4. No painel do projeto enade-grupo2-estudo no Netlify, abra Deploys e envie a pasta dist à área de publicação manual. Também é possível enviar um ZIP com index.html diretamente na raiz, acompanhado dos demais arquivos e assets.
-5. Aguarde a publicação e confira o endereço público em uma janela sem sessão no Netlify.
-6. Versione o código e a documentação correspondentes no GitHub.
+Na raiz do repositório, execute:
 
-O arquivo netlify.toml define o comando **node scripts/build-netlify.mjs** e o diretório de publicação **dist**. Essa configuração também pode ser usada caso o grupo conecte o repositório à publicação automática no painel do Netlify. A publicação registrada abaixo foi feita por envio direto do pacote, sem vinculação automática ao GitHub.
+```sh
+node scripts/build-netlify.mjs
+```
 
-Mantenha a conta no plano Free e observe seus limites de utilização. O endereço netlify.app dispensa a compra de domínio. Credenciais de publicação e arquivos locais de sessão não integram o repositório.
+O comando verifica os arquivos e cria **dist/** com o protótipo na raiz e o pitch em **pitch/**. A apresentação utiliza fontes e recursos da própria distribuição. Publicar somente a pasta Prototipos deixaria o caminho /pitch/ indisponível.
 
-## Registro da publicação inicial
+## Publicar e conferir
 
-Publicação de produção confirmada em **03/11/2026, às 14:16, horário de Brasília**. Projeto: enade-grupo2-estudo. Identificador: 364505e5-8473-4bb9-a814-a52a0559e521. Publicação: 6aea16ddca6c2d9b9f39599e. Estado retornado pela hospedagem: ready. O endereço principal retornou HTTP 200 sem credenciais.
+Publique o conteúdo completo de dist/ no site existente. Se usar ZIP, index.html deve ficar na raiz do arquivo, sem uma pasta externa envolvendo a distribuição.
 
-O pacote mantém o protótipo 3.0 e sua identidade visual UNIFOR. Contas, respostas e histórico permanecem locais ao navegador. Dados registrados em um endereço anterior não são transferidos automaticamente para outra origem.
+Depois da publicação, confira protótipo, pitch, PDF, cadastro, login, recursos visuais e downloads pelos endereços acima. Quem abre o site não precisa de login no Netlify; somente as contas de Aluno e Gestor Acadêmico pertencem ao fluxo demonstrado.
+
+Credenciais e autorizações de hospedagem não fazem parte do repositório.

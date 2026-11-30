@@ -43,7 +43,7 @@ skinparam activityStartColor #004AF7
 skinparam activityEndColor #132190
 title Simulado cronometrado e correção · UC-04 e UC-05
 hide footbox
-actor Estudante as E
+actor Aluno as E
 boundary "Interface web" as UI
 control "Avaliação" as AV
 control "Identidade" as ID
@@ -66,7 +66,7 @@ else sessão válida
   loop tentativa aberta e antes do prazo
    E -> UI : marca ou altera resposta
    UI -> AV : envia resposta e identifica tentativa
-   AV -> DB : grava se pertence ao estudante e continua aberta
+   AV -> DB : grava se pertence ao Aluno e continua aberta
   end
   alt encerramento manual confirmado
    E -> UI : confirma encerramento

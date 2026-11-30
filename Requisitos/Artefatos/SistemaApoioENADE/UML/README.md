@@ -2,7 +2,7 @@
 
 Versão 2.2 · 06/11/2026. Os modelos usam a paleta da UNIFOR e seguem a [Visão](../DocumentoDeVisao.md), a [SRS](../SRS.md) e a [matriz de rastreabilidade](../Rastreabilidade.md).
 
-- [Casos de uso](../DiagramaCasosDeUso.md) · Ações do estudante e do administrador
+- [Casos de uso](../DiagramaCasosDeUso.md) · Ações do Aluno e do Gestor Acadêmico
 - [Classes](../DiagramaClasses.md) · Modelo de domínio do sistema proposto
 - [Componentes](../DiagramaComponentes.md) · Responsabilidades e dependências da arquitetura proposta
 - [Implantação](../DiagramaImplantacao.md) · Protótipo publicado e arquitetura de produção proposta
